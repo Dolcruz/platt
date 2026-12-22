@@ -3,7 +3,7 @@ import { BAEUME, hoehe, imGraben, K as KU } from './gelaende.js';
 import { SCHADEN, ZEUG } from './haende.js';
 import { clamp, V } from './hilfe.js';
 import { FELD } from './stoff.js';
-const WEG = { platt: 1, weg: 1, hand: 1, graebt: 1 }, AMBODEN = new Set(['lauf', 'pustet', 'haut', 'graebt', 'spuckt', 'kaut', 'taumel', 'trommelt', 'klaut']), PACKBAR = new Set(['lauf', 'pustet', 'kaut', 'flug', 'taumel', 'rutsch', 'klaut']);
+const WEG = { platt: 1, weg: 1, hand: 1, graebt: 1 }, AMBODEN = new Set(['lauf', 'pustet', 'haut', 'graebt', 'spuckt', 'kaut', 'taumel', 'trommelt', 'klaut']), PACKBAR = new Set(['lauf', 'pustet', 'kaut', 'flug', 'taumel', 'rutsch', 'klaut', 'oben']);
 const RUFE = { hammer: [0, 1, 2], pfanne: [13, 14, 2], walze: [15, 0, 1] };
 export const KAMPF = {
   nimmZeug(i, still) { // Werkzeug wechseln
@@ -26,7 +26,7 @@ export const KAMPF = {
   },
   walzen(dt, xr) { // Teigwalze: tief halten und schieben
     const H = this.hd, W = this.wesen, k = H.k, b = ZEUG[2].b * H.gr, h = k.y - hoehe(k.x, k.z), laeuft = Math.hypot(H.kv.x, H.kv.z), auf = h < .55 * H.gr && laeuft > .7; this.rollt = (this.rollt || 0) + ((auf ? 1 : 0) - (this.rollt || 0)) * (1 - Math.exp(-dt * 12)); if (!auf) return;
-    if ((this.rollW = (this.rollW || 0) + laeuft * dt) > .55) { this.rollW = 0; this.ton.rollen?.(k, clamp(laeuft / 5, .2, .8)); this.puls(.22, 24); if (h < .35 * H.gr) this.fx.spritzer(V(k.x, k.y - h + .05, k.z), 2, KU.id === 'winter' ? [.9, .94, .97] : [.5, .33, .18], 1.2, .04); }
+    if ((this.rollW = (this.rollW || 0) + laeuft * dt) > .55) { this.rollW = 0; this.ton.rollen?.(k, clamp(laeuft / 5, .2, .8)); this.puls(.22, 24); if (h < .35 * H.gr) this.fx.spritzer(V(k.x, k.y - h + .05, k.z), 2, (KU.staub || [.5, .33, .18]), 1.2, .04); }
     const A = V().copy(k).addScaledVector(H.quer, -b), u = V().copy(H.quer).multiplyScalar(2 * b), q = u.x * u.x + u.z * u.z || 1;
     for (const e of W.l) { if (WEG[e.z] || e.z === 'steigt' || e.A.luft || e.p.y > hoehe(e.p.x, e.p.z) + .4) continue; const t = clamp(((e.p.x - A.x) * u.x + (e.p.z - A.z) * u.z) / q), d = Math.hypot(e.p.x - A.x - u.x * t, e.p.z - A.z - u.z * t); if (d > W.r(e) * .9 + .1 * H.gr) continue;
       e.druck = 1; const klein = e.A.masse <= .6; if (e.A.knall) { W.treffer(e, .1, 'hammer', V(H.kv.x, 0, H.kv.z).normalize().multiplyScalar(5).setY(3)); continue; } const n = klein ? 99 : SCHADEN[H.stufe] * 2.4 * dt * clamp(laeuft / 3, .5, 1.5) * (this.wuT > 0 ? 3 : 1); const lebt = e.hp > 0; e.topf && (e.topf = false, W.werde(e, 'dotz')); e.cd = Math.max(e.cd, .25); if (this.hat('gummi')) e.kl = 3;
@@ -44,17 +44,18 @@ export const KAMPF = {
     if (H.wz === 2 && H.init) this.walzen(dt, xr); else this.rollt = 0;
     if (H.init && H.tempo > (H.wz === 2 ? 3.4 : 1.7)) {
       for (const e of W.l) { if (WEG[e.z] || (e.hcd || 0) > this.t || (e.z === 'steigt' && e.t < .5)) continue; const m = W.mitte(e), r = Math.max(W.r(e) * .85, W.h(e) * .36) + (xr ? .15 : .5); if (!H.trifft(m, r) && !(H.trifft(m.setY(e.p.y + W.h(e) * .9), W.r(e) * .7 + (xr ? .13 : .3)))) continue; this.hauen(e, m, xr); }
-      for (const o of W.sp) if (!o.retour && H.trifft(o.p, xr ? .34 : .85)) { W.zurueck(o, H.kv.clone().normalize()); if (H.wz === 1) { o.v.multiplyScalar(1.1); o.stark = 2; } this.puls(1, 90); this.stop = .06; this.stat.retour++; this.auf.moment('retour', 9, o.p); this.gesehen.retour = 1; }
+      for (const o of W.sp) if (!o.retour && H.trifft(o.p, (xr ? .34 : .85) + (o.kind === 'klump' ? .2 : 0))) { W.zurueck(o, H.kv.clone().normalize()); if (H.wz === 1) { o.v.multiplyScalar(1.1); o.stark = 2; } this.puls(1, 90); this.stop = .06; this.stat.retour++; this.auf.moment('retour', 9, o.p); this.gesehen.retour = 1; }
       for (const k of this.kugeln.l) if (!k.weg && (k.hcd || 0) < this.t && H.trifft(k.p, k.r + (xr ? .1 : .5))) { k.hcd = this.t + .35; const v = Math.min(H.tempo, 11), d = V(H.kv.x, 0, H.kv.z); if (d.length() < .5 * v) d.set(k.p.x - this.kopf.x, 0, k.p.z - this.kopf.z); d.normalize().multiplyScalar(v * (wum ? 2 : 1.45)).setY(wum ? 2.5 : 1.2); this.kugeln.stoss(k, d); this.ton.hau(k.p, v / 9); this.puls(1, 80); H.kv.multiplyScalar(.35); this.gesehen.kugel = 1; }
       if (H.tempo > 2.2) for (const b of BAEUME) if (!(b.w > .4) && Math.hypot(b.x - H.k.x, b.z - H.k.z) < 1.1 * b.s + .5) { const y = hoehe(b.x, b.z); if (!H.trifft(V(b.x, clamp(H.k.y, y, y + 3), b.z), .4 * b.s + (xr ? .16 : .7))) continue; b.w = 1; this.ton.stoss(H.k, .8); this.puls(.8, 70); H.kv.multiplyScalar(.2); const i = this.glitz.indexOf(b); if (i >= 0 && this.zustand !== 'nacht' && this.zustand !== 'titel') { this.glitz.splice(i, 1); this.fx.knoepfe(V(b.x, y + 2.6, b.z), 6 + Math.min(10, this.nacht)); this.ton.melodie([77, 81, 84], 'kal', .07); } }
       if (H.wz !== 2 && H.amBoden && H.kv.y < -2.6 && this.hcd <= 0) { // Bodenschlag: hinterlässt einen Abdruck
-        this.hcd = .4; const p = H.k.clone(); p.y = hoehe(p.x, p.z); this.ton.boden(p); this.puls(1, wum ? 180 : 90); this.fx.spritzer(p, wum ? 34 : 10, KU.id === 'winter' ? [.9, .94, .97] : [.5, .33, .18], wum ? 5 : 2.6, wum ? .12 : .06); if (!imGraben(p.x, p.z) && Math.hypot(p.x, p.z) < FELD - .5) this.fx.abdruck(p.x, p.z, (H.wz ? .24 : .15) * (wum ? 3.4 : 1), KU); if (wum || H.stufe > 1) this.fx.ring(p, wum ? 4.4 : .9 + H.stufe * .6); if (wum) this.stop = .05; this.bodenschlag(p, wum); if (this.hat('beben')) this.bebt = { t: .3, p, wum };
+        this.hcd = .4; const p = H.k.clone(); p.y = hoehe(p.x, p.z); this.wippen.landung(p, 1.1); this.ton.boden(p); this.puls(1, wum ? 180 : 90); this.fx.spritzer(p, wum ? 34 : 10, (KU.staub || [.5, .33, .18]), wum ? 5 : 2.6, wum ? .12 : .06); if (!imGraben(p.x, p.z) && Math.hypot(p.x, p.z) < FELD - .5) this.fx.abdruck(p.x, p.z, (H.wz ? .24 : .15) * (wum ? 3.4 : 1), KU); if (wum || H.stufe > 1) this.fx.ring(p, wum ? 4.4 : .9 + H.stufe * .6); if (wum) this.stop = .05; this.bodenschlag(p, wum); if (this.hat('beben')) this.bebt = { t: .3, p, wum };
       }
       this.moebelTreffer(H, xr);
     }
     this.linkeHand(dtR, L, xr);
   },
   moebelTreffer(H, xr) { // Huhn, Karten, Filmklappe, Plakatwand
+    if (H.tempo > 2.2 && this.wippen.hammer(H, xr)) { this.hcd = .4; return; }
     if (H.tempo > 2.4 && (this.hcdH || 0) < this.t && this.helfer.getroffen(null, null, H)) this.hcdH = this.t + .5;
     if (this.karten.offen && H.tempo > 2) for (const c of this.karten.l) if (c.g.visible && !c.aus && c.k >= 1) { const p = c.g.position; if (H.trifft(V(p.x, p.y + 1.3, p.z), xr ? .4 : .7)) { H.kv.multiplyScalar(.2); this.karten.nimm(c.i); this.ruh = -.6; return; } }
     if (this.zustand === 'nacht' || this.ruh < 0) return; const PM = this.PM;

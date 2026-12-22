@@ -8,7 +8,7 @@ import { ARTEN } from './wesen.js';
 import { HELL, Tafel } from './tafeln.js';
 import { clamp, mix, noise, sst, V } from './hilfe.js';
 const VOR = 15, NACH = 22, OFF = V(0, 0, 300), F = '"Caveat Brush", "Comic Sans MS", cursive', UP = V(0, 1, 0);
-const TITEL = { rand: 'Der Abgang', weit: 'Der Weitwurf', wurf: 'Billard mit Freunden', wasser: 'Baden gehen', oben: 'Von oben', hammer: 'Eine klare Ansage', boss: 'Der Fall des Riesen', kombo: 'Das große Aufräumen', wumms: 'Der große Hammer', retour: 'Zurück an Absender', klumpen: 'Es regnet', bolzen: 'Der Meisterschuss', feuer: 'Zu nah am Feuer', kumpel: 'Kleiner Held', licht: 'Zu lange in der Sonne', wind: 'Frische Luft', haken: 'Der dicke Fisch', popcorn: 'Popcorn', stapel: 'Wer andern eine Schicht nimmt', dieb: 'Haltet den Dieb' };
+const TITEL = { rand: 'Der Abgang', weit: 'Der Weitwurf', wurf: 'Billard mit Freunden', wasser: 'Baden gehen', oben: 'Von oben', hammer: 'Eine klare Ansage', boss: 'Der Fall des Riesen', kombo: 'Das große Aufräumen', wumms: 'Der große Hammer', retour: 'Zurück an Absender', klumpen: 'Es regnet', bolzen: 'Der Meisterschuss', feuer: 'Zu nah am Feuer', kumpel: 'Kleiner Held', licht: 'Zu lange in der Sonne', wind: 'Frische Luft', haken: 'Der dicke Fisch', popcorn: 'Popcorn', stapel: 'Wer andern eine Schicht nimmt', dieb: 'Haltet den Dieb', wippe: 'Guten Flug' };
 
 export class Aufnahme {
   constructor(spiel) {

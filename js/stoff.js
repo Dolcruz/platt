@@ -62,6 +62,9 @@ void main(){
     else if(m==1)C*=mix(vec3(.17,.08,.035),vec3(.72,.46,.26),t.z);
     else if(m==8)C*=.55+.75*t.z;else if(m!=7)C*=t.z*t.z*1.25;
   }
+  #ifdef BODEN
+  if(vA.w>.5){vec2 q=vW.xz,w=fwidth(q)+1e-4,g=abs(fract(q*2.+.5)-.5)*.5,G=abs(fract(q*.4+.5)-.5)*2.5;vec2 a=(1.-smoothstep(vec2(.007),.007+w,g))*min(vec2(1.),.014/w),b=(1.-smoothstep(vec2(.017),.017+w,G))*min(vec2(1.),.034/w);float l=max(max(a.x,a.y)*.32,max(b.x,b.y)*.85);C=mix(C,vec3(.56,.74,.42),l*smoothstep(24.,23.6,length(q)));}
+  #endif
   if(m==5){float e=vU.x*3.14159;vec3 w=mix(vec3(.93,.87,.68),vec3(.75,.32,.22),smoothstep(1.,1.9,e)),ir=mix(vec3(.95,.72,.12),vec3(.55,.2,.03),smoothstep(.3,.56,e));C=mix(ir,w,smoothstep(.55,.58,e))*smoothstep(.25,.28,e);r=.14;}
   if(vF.x>.001&&m!=5){float g=dot(C,vec3(.3,.5,.2)),k=smoothstep(.1,.03,abs(h+.06*sin(vO.x*9.+vO.y*7.)))*smoothstep(.35,1.,vF.x);C=mix(C,vec3(.72,.6,.47)*(g*.9+.28),vF.x*.85);C*=1.-.75*k;r=mix(r,.95,vF.x);}
   float sh=dot(N,uKeyD)>-.25?schatten(vW+N*.05):0.,nk=max(0.,(dot(N,uKeyD)+.22)/1.22);
