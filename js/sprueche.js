@@ -6,6 +6,7 @@ export const SPRUECHE = {
   feuer: ['Das Feuer! DAS FEUER!', 'Die pusten uns das Licht aus!', 'Hinter dir pustet einer!'],
   knapp: ['Ich seh gleich nichts mehr!', 'Noch ein Pusten und wir drehen im Dunkeln!'],
   boss: ['Oh. Der ist groß.', 'Der stand so nicht im Drehbuch!'],
+  helf: ['Türme allein schaffen das nicht. Hau mit!', 'Ohne dich trödeln die Türme. Zieh dich in einen rein!', 'Bleib in Bewegung! Wo du bist, da läuft es.'],
   verloren: ['Und aus! Noch mal von vorn.', 'Das schneiden wir raus. Noch mal!', 'Kann passieren. Mir nicht, aber dir.'],
   drei: ['Perfekt! Das nehmen wir!', 'Drei Sterne! Ich weine Eier!', 'So macht man Kino!'],
   zwei: ['Gut! Nicht mein bester Tag, aber deiner.', 'Das kann man so senden.'],
@@ -21,6 +22,6 @@ export const SPRUECHE = {
   batzen1: ['Er wird kleiner! Und schneller! Oh weh!'], batzen2: ['Gleich hast du ihn! Der ist ja jetzt fast niedlich!'], batzenaus: ['Und das ist die letzte Klappe! BRAVO!'],
   flatter: ['Da kommt was geflogen!'], blech: ['Erst den Topf runter, dann drauf!'], wuehler: ['Der Hügel da! Hau auf den Hügel!'], spucker: ['Der spuckt! Hau den Matsch zurück!'], boeller: ['Der hat eine Lunte! Weg damit!'], brocken: ['Dicker Brocken. Dreh die Runde um ihn!'],
   pfanne: ['Neu in der Requisite: die Bratpfanne! Stick am Hammer runter.'], walze: ['Neu: die Teigwalze! Tief halten und losrennen!'],
-  titel: ['Das war der Titel! Den hab ich geknetet!', 'Ja, ja. Platt. Haben wir verstanden!', 'Fünf Buchstaben, alle platt. Du hast den Job!'], s_hoch: ['Jetzt wird gebaut! Von oben sieht man besser.'], s_turm: ['Such dir einen Turm aus und stell ihn an den Weg!'], s_rein: ['Zeig auf deinen Turm und drück ab. Dann sitzt du drin!'], s_aus: ['Noch Knöpfe übrig? Türme kann man ausbauen!'], s_los: ['Fertig? Klappe!'], s_buch: ['Drehbuch gefällig? Drück den Stick der freien Hand!'],
+  titel: ['Das war der Titel! Den hab ich geknetet!', 'Ja, ja. Platt. Haben wir verstanden!', 'Fünf Buchstaben, alle platt. Du hast den Job!'], s_hoch: ['Jetzt wird gebaut! Von oben sieht man besser.'], s_turm: ['Such dir einen Turm aus und stell ihn an den Weg!'], s_rein: ['Zeig auf deinen Turm und drück ab. Dann sitzt du drin!'], s_aus: ['Noch Knöpfe übrig? Türme kann man ausbauen!'], s_los: ['Fertig? Klappe!'], s_nah: ['Türme arbeiten schneller, wenn du in der Nähe bist!'], s_buch: ['Drehbuch gefällig? Drück den Stick der freien Hand!'],
   ende: ['Das war der letzte Dreh. Oder? Zugabe!']
 };

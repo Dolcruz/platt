@@ -17,6 +17,7 @@ export const ZAUN = { preis: 4, hp: 9 }, TURM = Object.keys(TYPEN);
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), s1 = V(1, 1, 1), a = V(), b = V(), G1 = 12, BRAUN = [[.45, .26, .15], [.72, .46, .24]], PUFF = [[1, .97, .86], [1, .93, .7], [.98, .85, .5]], BUNT = [[.95, .3, .2], [.98, .75, .25], [.25, .6, .7], [.95, .9, .75]];
 export const stufeL = t => Math.min(3, t.stufe), turmwert = t => TYPEN[t.typ].preis + TYPEN[t.typ].aus.slice(0, t.stufe - 1).reduce((x, y) => x + y, 0) + (t.stufe > 3 ? TYPEN[t.typ].mp : 0);
 export const preisAus = t => t.stufe < 3 ? t.T.aus[t.stufe - 1] : t.stufe === 3 ? t.T.mp : 0;
+const ALLEIN = .6, NAH = 7; // Türme trödeln, wenn niemand in der Nähe ist: der Spieler soll laufen, kämpfen und einsteigen, nicht zuschauen
 const TIEF = { leuchtturm: [.5, .25], windrad: [.5, .38], rakete: [.5, .4], angel: [.2, .1] };
 const TOT = o => o.z === 'platt' || o.z === 'weg';
 export class Bauten {
@@ -118,7 +119,7 @@ export class Bauten {
   update(dt, tick, n, nacht) {
     const s = this.s; let lampen = []; if (tick) { const D = this.t.map(t => { t.kd = Math.hypot(t.x - s.kopf.x, t.z - s.kopf.z); return t.kd; }).sort((x, y) => x - y); this.nahD = Math.min(13 * s.sparen, D[Math.min(2, D.length - 1)] ?? 0) + .01; } // nur die drei nächsten Türme fein
     for (const t of this.t) {
-      const T = t.T, i = stufeL(t) - 1, ty = t.typ; t.feuer = Math.max(0, t.feuer - dt); const kl = t.kleb > 0; t.kleb = Math.max(0, t.kleb - dt); const tempo = (t.feuer > 0 ? 1.7 : 1) * (1 + .2 * s.hat('ueber')), tk = (T.takt?.[i] || 1) * (ty === 'armbrust' ? (this.meister(t, 0) ? .36 : this.meister(t, 1) ? 1.35 : 1) : 1); if (!(ty === 'angel' && t.hk.length) && !t.rk.length && !kl) t.lade = Math.min(1, t.lade + dt * tempo * (t.besetzt ? (ty === 'rakete' || ty === 'angel' ? 4 : 3) : 1) / tk); t.arm = Math.max(0, t.arm - dt * 2.2); if (t.pop < 1) t.pop = Math.min(1, t.pop + dt * 2.6);
+      const T = t.T, i = stufeL(t) - 1, ty = t.typ; t.feuer = Math.max(0, t.feuer - dt); const kl = t.kleb > 0; t.kleb = Math.max(0, t.kleb - dt); const tempo = (t.feuer > 0 ? 1.7 : t.besetzt || (s.modus === 'boden' && !(s.ko > 0) && t.kd < NAH) ? 1 : s.ar ? .85 : ALLEIN) * (1 + .2 * s.hat('ueber')), tk = (T.takt?.[i] || 1) * (ty === 'armbrust' ? (this.meister(t, 0) ? .36 : this.meister(t, 1) ? 1.35 : 1) : 1); if (!(ty === 'angel' && t.hk.length) && !t.rk.length && !kl) t.lade = Math.min(1, t.lade + dt * tempo * (t.besetzt ? (ty === 'rakete' || ty === 'angel' ? 4 : 3) : 1) / tk); t.arm = Math.max(0, t.arm - dt * 2.2); if (t.pop < 1) t.pop = Math.min(1, t.pop + dt * 2.6);
       if (!t.besetzt && !kl) this.auto(t, dt, tempo, nacht); if (ty === 'leuchtturm') this.lichtkegel(t, dt, nacht, tempo, lampen); if (ty === 'angel' && t.hk.length) this.haken(t, dt);
       if (ty === 'rakete') { t.rk = t.rk.filter(o => !o.aus); if (t.salve > 0 && (t.st -= dt) <= 0) { t.st = .17; t.salve--; const z = this.ziel(t, t.sz) || t.ziel; if (z && !TOT(z)) { t.sz.add(z); this.zuende(t, z, false, (t.salve % 2 ? 1 : -1) * .5); } } }
       if (ty === 'windrad') { t.dv += ((nacht ? 3 : 1) - t.dv) * Math.min(1, dt * 1.1); t.dr += t.dv * dt; if (!t.blaest) t.luft = Math.min(1, t.luft + dt / 2.6); }

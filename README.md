@@ -13,7 +13,7 @@ Den Trailer gibt es [auf Deutsch](store/trailer-de.mp4) und [in English](store/t
 - **Vier Kulissen, vierundzwanzig Nächte:** Wiese, Winter, Pilzwald und der Schreibtisch, auf dem alles gebastelt wurde. Jede hat eigene Gegner, eigene Spielregeln und einen Boss.
 - **Knete, die nachgibt:** Jeder Treffer hinterlässt eine Delle, und wer platt ist, bleibt auch platt liegen.
 - **Drei Werkzeuge:** Hammer, Bratpfanne und Teigwalze, jedes mit eigenem Gewicht. Dazu Batzen zum Werfen und der Wumms.
-- **Sechs Türme** mit je drei Ausbaustufen und zwei Meisterstufen. Von allein tun sie ihre Arbeit, mit dir drin sind sie viel stärker: Armbrust spannen, Brennglas halten, Leute angeln, Raketen lenken.
+- **Sechs Türme** mit je drei Ausbaustufen und zwei Meisterstufen. Von allein tun sie gemächlich ihre Arbeit, in deiner Nähe sind sie schneller, und mit dir drin viel stärker: Armbrust spannen, Brennglas halten, Leute angeln, Raketen lenken.
 - **27 Einfälle:** Nach jeder Nacht suchst du dir einen aus, vom Kaugummi bis zur Discokugel.
 - **Mixed Reality:** Das ganze Set steht als Modell auf deinem echten Tisch. Du kannst es drehen, größer ziehen, Monster mit zwei Fingern hochheben und vom Tisch werfen.
 - **Filmmusik** mit einem Leitmotiv, das sich durch alle Kulissen zieht.
