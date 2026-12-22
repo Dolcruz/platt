@@ -1,6 +1,6 @@
 // Drehplan: was in welcher Nacht kommt, was wann freigeschaltet wird und was Sterne bringen
 export const FREI = { armbrust: 2, katapult: 2, leuchtturm: 3, windrad: 4, angel: 5, rakete: 6 }; // Wiese: Turm ab "vor Nacht n"
-export const PERKS = [[4, 'Dicker Batzen', 'Deine linke Hand wirft doppelt so groß'], [9, 'Langer Wumms', 'Der Riesenhammer hält länger'], [16, 'Morgengabe', '25 Knöpfe extra nach jeder Nacht'], [24, 'Schwere Kugeln', 'Dicker, und sie hauen mehr um'], [34, 'Goldhammer', 'Hammertreffer bringen doppelte Knöpfe']];
+export const PERKS = [[4, 'Dicker Batzen', 'Deine freie Hand wirft doppelt so groß'], [9, 'Langer Wumms', 'Der Riesenhammer hält länger'], [16, 'Morgengabe', '25 Knöpfe extra nach jeder Nacht'], [24, 'Schwere Kugeln', 'Dicker, und sie hauen mehr um'], [34, 'Goldhammer', 'Hammertreffer bringen doppelte Knöpfe']];
 // je Nacht: Tore, dann [Sekunde, Art, Anzahl, Abstand, welches Tor]
 export const NAECHTE = [[
   { s: 'Sie wollen dein Feuer auspusten.', tore: [3], g: [[1, 'kruemel', 3, 2.4, 0], [10, 'schmatz', 1, 1, 0], [18, 'kruemel', 5, 1.5, 0], [27, 'schmatz', 3, 4, 0]] },

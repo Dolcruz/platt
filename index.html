@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Platt</title>
-<meta name="claude:search" content="Platt ist ein Tower-Defense-Spiel für VR-Brillen, auch mit Maus und Tastatur spielbar. Man steht selbst auf dem Feld, haut Knetmonster mit einem Hammer platt, baut sechs Arten von Türmen aus der Vogelperspektive und zieht sich in jeden hinein, um ihn zu steuern. Drei Kulissen (Wiese, Winter, Pilzwald) mit achtzehn Nächten und drei Bossen. Optik wie ein handgemachter Knetfilm auf einem Basteltisch.">
+<meta name="claude:search" content="Platt ist ein Tower-Defense-Spiel für VR-Brillen, auch mit Maus und Tastatur spielbar. Man steht selbst auf dem Feld, haut Knetmonster mit einem Hammer platt, baut sechs Arten von Türmen aus der Vogelperspektive und zieht sich in jeden hinein, um ihn zu steuern. Vier Kulissen (Wiese, Winter, Pilzwald, Schreibtisch) mit vierundzwanzig Nächten und vier Bossen, dazu Mixed Reality, Kino mit den besten Szenen und ein Regie-Huhn. Deutsch und Englisch. Optik wie ein handgemachter Knetfilm auf einem Basteltisch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 22Q4 12 16 12t14 10q-2 6-14 6T2 22z' fill='%23c9566a'/%3E%3Ccircle cx='11' cy='13' r='5' fill='%23fff'/%3E%3Ccircle cx='21' cy='14' r='4' fill='%23fff'/%3E%3Ccircle cx='12' cy='13' r='2'/%3E%3Ccircle cx='21' cy='14' r='1.6'/%3E%3C/svg%3E">
 <style>
@@ -17,8 +17,8 @@ button{font:inherit;min-height:48px;padding:7px 20px 9px;margin:0 6px 6px 0;bord
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
 <canvas id="c" aria-label="Spielfeld aus Knete mit Lagerfeuer"></canvas>
-<main><h1>Platt</h1><p>Drei Kulissen, achtzehn Nächte: Knetmonster wollen dein Feuer auspusten. Hau sie platt, bau Türme und zieh dich in jeden hinein, um ihn selbst zu steuern.</p>
-<button id="vr" class="main" hidden>In VR spielen</button><button id="ar" class="main" hidden>Auf deinem Tisch spielen</button><button id="desk">Am Bildschirm spielen</button><p id="msg" role="status"></p></main>
-<div id="info"></div><div id="kreuz"></div><button id="quit">Beenden</button>
-<div id="wait"><span>Knete wird warm</span><i><b></b></i></div>
+<main><h1>Platt</h1><p data-t="Vier Kulissen, vierundzwanzig Nächte: Knetmonster wollen dein Feuer auspusten. Hau sie platt, bau Türme und zieh dich in jeden hinein, um ihn selbst zu steuern.">Vier Kulissen, vierundzwanzig Nächte: Knetmonster wollen dein Feuer auspusten. Hau sie platt, bau Türme und zieh dich in jeden hinein, um ihn selbst zu steuern.</p>
+<button id="vr" class="main" hidden data-t="In VR spielen">In VR spielen</button><button id="ar" class="main" hidden data-t="Auf deinem Tisch spielen">Auf deinem Tisch spielen</button><button id="desk" data-t="Am Bildschirm spielen">Am Bildschirm spielen</button><p id="msg" role="status"></p></main>
+<div id="info"></div><div id="kreuz"></div><button id="quit" data-t="Beenden">Beenden</button>
+<div id="wait"><span data-t="Knete wird warm">Knete wird warm</span><i><b></b></i></div>
 <script type="module" src="js/main.js"></script></body></html>

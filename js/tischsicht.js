@@ -12,7 +12,7 @@ export const TISCH = {
     const { lk, lb } = this.eing, f = V(lb.x, 0, lb.z); if (f.lengthSq() < .05) f.set(0, 0, -1); f.normalize(); const s = clamp(this.arS || 38, 20, 90); this.ar = { s, T: V(lk.x + f.x * (.22 + 25 / s), clamp(lk.y - .78, .38, 1.05), lk.z + f.z * (.22 + 25 / s)), q: new THREE.Quaternion().setFromAxisAngle(UP, -Math.atan2(-f.x, -f.z)) };
     if (this.drin) this.raus(); this.fahrt = null; this.modus = 'vogel'; this.arRig(); this.raum = 1; this.welt.raum(1);
   },
-  arBoden() { return this.ar && this.modus === 'vogel' && !this.fahrt ? BRETT - this.ar.T.y * this.ar.s : 0; }, // wo der echte Fußboden in Knetmaßen liegt
+  arBoden() { return this.ar && this.modus === 'vogel' && !this.fahrt ? BRETT - (this.ar.T.y - (this.sitzHoch || 0)) * this.ar.s : 0; }, // wo der echte Fußboden in Knetmaßen liegt
   arAus() { if (!this.ar) return; this.ar = null; this.tg = null; this.raum = 0; this.welt.raum(0); if (this.modus === 'vogel' && !this.fahrt) { this.rig.quaternion.identity(); this.stelle(this.letzter.x, this.letzter.z); } },
   arRig() { const { s, T, q } = this.ar, R = this.rig; R.scale.setScalar(s); R.quaternion.copy(q); R.position.copy(T).multiplyScalar(-s).applyQuaternion(q); R.position.y += BRETT; R.updateMatrixWorld(true); this.massstab = s; },
   arUmbau(u, dt) { // Kulissenwechsel im echten Zimmer: das alte Set schrumpft in den Tisch, das neue ploppt hoch

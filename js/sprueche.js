@@ -20,6 +20,7 @@ export const SPRUECHE = {
   gemopst: ['Unsere Gage! Hinterher!', 'Der hat die Kasse! Haltet ihn!'], diebweg: ['Weg ist er. Mit unseren Knöpfen!', 'Das ziehe ich vom Kuchen ab.'],
   batzen1: ['Er wird kleiner! Und schneller! Oh weh!'], batzen2: ['Gleich hast du ihn! Der ist ja jetzt fast niedlich!'], batzenaus: ['Und das ist die letzte Klappe! BRAVO!'],
   flatter: ['Da kommt was geflogen!'], blech: ['Erst den Topf runter, dann drauf!'], wuehler: ['Der Hügel da! Hau auf den Hügel!'], spucker: ['Der spuckt! Hau den Matsch zurück!'], boeller: ['Der hat eine Lunte! Weg damit!'], brocken: ['Dicker Brocken. Dreh die Runde um ihn!'],
-  pfanne: ['Neu in der Requisite: die Bratpfanne! Rechter Stick runter.'], walze: ['Neu: die Teigwalze! Tief halten und losrennen!'],
+  pfanne: ['Neu in der Requisite: die Bratpfanne! Stick am Hammer runter.'], walze: ['Neu: die Teigwalze! Tief halten und losrennen!'],
+  s_hoch: ['Jetzt wird gebaut! Von oben sieht man besser.'], s_turm: ['Such dir einen Turm aus und stell ihn an den Weg!'], s_rein: ['Zeig auf deinen Turm und drück ab. Dann sitzt du drin!'], s_aus: ['Noch Knöpfe übrig? Türme kann man ausbauen!'], s_los: ['Fertig? Klappe!'], s_buch: ['Drehbuch gefällig? Drück den Stick der freien Hand!'],
   ende: ['Das war der letzte Dreh. Oder? Zugabe!']
 };

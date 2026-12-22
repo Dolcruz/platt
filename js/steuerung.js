@@ -7,7 +7,7 @@ export class Steuerung {
   h = [hand('l'), hand('r')]; kopf = V(0, 1.65, 0); lk = V(0, 1.65, 0); blick = V(0, 0, -1); xr = false; maus = { x: 0, y: 0, dx: 0, dy: 0, l: false, r: false, rad: 0 }; tasten = new Set(); schau = { y: 0, p: -.12 }; schwung = 9; wahl = null; bot = null;
   constructor(canvas, rig, cam) {
     this.rig = rig; this.cam = cam; this.canvas = canvas; const m = this.maus; const fest = () => document.pointerLockElement === canvas; this.fest = fest;
-    canvas.addEventListener('pointerdown', e => { if (!fest() && this.aktiv && e.pointerType === 'mouse') { try { canvas.requestPointerLock?.()?.catch?.(() => { }); } catch { } } if (!fest()) { m.x = e.clientX / innerWidth * 2 - 1; m.y = 1 - e.clientY / innerHeight * 2; } e.button === 2 ? m.r = m.rk = true : m.l = m.lk = true; });
+    canvas.addEventListener('pointerdown', e => { if (!this.aktiv) return; if (!fest() && this.aktiv && e.pointerType === 'mouse') { try { canvas.requestPointerLock?.()?.catch?.(() => { }); } catch { } } if (!fest()) { m.x = e.clientX / innerWidth * 2 - 1; m.y = 1 - e.clientY / innerHeight * 2; } e.button === 2 ? m.r = m.rk = true : m.l = m.lk = true; });
     addEventListener('pointerup', e => { e.button === 2 ? m.r = false : m.l = false; }); addEventListener('pointercancel', () => { m.l = m.r = false; }); canvas.addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('pointermove', e => { if (fest()) { if (Math.abs(e.movementX) + Math.abs(e.movementY) < 260) { m.dx += e.movementX; m.dy += e.movementY; } } else { m.x = e.clientX / innerWidth * 2 - 1; m.y = 1 - e.clientY / innerHeight * 2; } });
     canvas.addEventListener('wheel', e => { e.preventDefault(); m.rad += Math.sign(e.deltaY); }, { passive: false });
@@ -18,7 +18,7 @@ export class Steuerung {
     if (frame) {
       const vp = frame.getViewerPose(space); if (vp) { const p = vp.transform.position, o = vp.transform.orientation; this.lk.set(p.x, p.y, p.z); this.lb = (this.lb || V()).set(0, 0, -1).applyQuaternion(q0.set(o.x, o.y, o.z, o.w)); }
       for (const s of frame.session.inputSources) {
-        const i = s.handedness === 'left' ? 0 : s.handedness === 'right' ? 1 : -1; if (i < 0 || s.hand) continue; const h = H[i], g = s.gripSpace && frame.getPose(s.gripSpace, space), r = frame.getPose(s.targetRaySpace, space); if (!g || !r) continue; h.da = true;
+        const j = s.handedness === 'left' ? 0 : s.handedness === 'right' ? 1 : -1, i = j < 0 ? j : this.links ? 1 - j : j; if (i < 0 || s.hand) continue; const h = H[i], g = s.gripSpace && frame.getPose(s.gripSpace, space), r = frame.getPose(s.targetRaySpace, space); if (!g || !r) continue; h.da = true;
         const a = g.transform.position, b = g.transform.orientation, c = r.transform.position, d = r.transform.orientation; h.lp.set(a.x, a.y, a.z); h.lq.set(b.x, b.y, b.z, b.w); h.lo.set(c.x, c.y, c.z); h.ld.set(0, 0, -1).applyQuaternion(q0.set(d.x, d.y, d.z, d.w));
         const P = s.gamepad, B = P?.buttons || [], on = (k, t, w) => (B[k]?.value ?? 0) > (w ? t * .6 : t), n = neu[i]; n.T = on(0, .5, h.T); n.G = on(1, .5, h.G); n.S = !!B[3]?.pressed; n.A = !!B[4]?.pressed; n.B = !!B[5]?.pressed; const x = P?.axes || [], ax = x.length > 2 ? 2 : 0, dead = v => Math.abs(v) < .18 ? 0 : (Math.abs(v) - .18) / .82 * Math.sign(v); h.sx = dead(x[ax] || 0); h.sy = dead(x[ax + 1] || 0);
         const act = P?.hapticActuators?.[0]; h.puls = (v, ms) => { try { act?.pulse?.(clamp(v), ms)?.catch?.(() => { }); } catch { } };

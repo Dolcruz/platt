@@ -1,6 +1,7 @@
 // Pappe, Klebeband und Pinselschrift: Schilder, Turmetiketten, Merkzettel an den Controllern
 import * as THREE from 'three';
 import { clamp } from './hilfe.js';
+import { T as uebersetze } from './sprache.js';
 export const TINTE = '#2a1c14', ROT = '#c9402c', PAPIER = '#ecd9ae', BAND = '#e6cf9b', HELL = '#fff3da', PETROL = '#2f6f78'; const F = '"Caveat Brush", "Comic Sans MS", cursive';
 export class Tafel {
   constructor(eltern, w, h, px, { leucht = false, rund = true } = {}) {
@@ -9,9 +10,9 @@ export class Tafel {
   }
   neu(k) { if (k === this.alt) return false; this.alt = k; this.x.clearRect(0, 0, this.W, this.H); return true; }
   zettel(farbe = PAPIER, x0 = 0, y0 = 0, w = this.W, h = this.H, riss = 1) { const x = this.x, r = (n, s) => Math.sin(n * 12.9 + s * 78.2) * riss * this.H * .012; x.beginPath(); const n = 14; for (let i = 0; i <= n; i++) x.lineTo(x0 + 3 + (w - 6) * i / n, y0 + 5 + r(i, 1)); for (let i = 1; i <= 6; i++) x.lineTo(x0 + w - 5 + r(i, 2), y0 + (h - 5) * i / 6); for (let i = n; i >= 0; i--) x.lineTo(x0 + 3 + (w - 6) * i / n, y0 + h - 5 + r(i, 3)); for (let i = 5; i > 0; i--) x.lineTo(x0 + 5 + r(i, 4), y0 + (h - 5) * i / 6); x.closePath(); x.fillStyle = farbe; x.fill(); x.save(); x.clip(); x.globalAlpha = .06; x.strokeStyle = '#6b4a20'; for (let i = 0; i < 50; i++) { const a = (i * 97.3) % w, b = (i * 53.7) % h; x.lineWidth = 1 + i % 3; x.beginPath(); x.moveTo(x0 + a, y0 + b); x.lineTo(x0 + a + 60, y0 + b + (i % 7) - 3); x.stroke(); } x.restore(); }
-  text(s, px, X, Y, { col = TINTE, al = 'left', max = 1e9, zeil = 1.12 } = {}) { const x = this.x; x.font = `${px}px ${F}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; const L = []; for (const a of String(s).split('\n')) { let l = ''; for (const w of a.split(' ')) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > max && l) { L.push(l); l = w; } else l = t; } L.push(l); } L.forEach((l, i) => x.fillText(l, X, Y + i * px * zeil)); return Y + L.length * px * zeil; }
-  uebersetzt(s) { return s; }
-  breite(s, px) { this.x.font = `${px}px ${F}`; return this.x.measureText(s).width; }
+  text(s, px, X, Y, { col = TINTE, al = 'left', max = 1e9, zeil = 1.12 } = {}) { if (!this.roh) s = uebersetze(s); const x = this.x; x.font = `${px}px ${F}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; const L = []; for (const a of String(s).split('\n')) { let l = ''; for (const w of a.split(' ')) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > max && l) { L.push(l); l = w; } else l = t; } L.push(l); } L.forEach((l, i) => x.fillText(l, X, Y + i * px * zeil)); return Y + L.length * px * zeil; }
+  uebersetzt(s) { return uebersetze(s); }
+  breite(s, px) { this.x.font = `${px}px ${F}`; return this.x.measureText(uebersetze(s)).width; }
   fertig() { this.t.needsUpdate = true; return this; }
   hell(tag) { this.m.material.color.setScalar(this.leucht ? 1 : .5 + .45 * tag); }
 }
@@ -19,7 +20,7 @@ export class Tafel {
 export function taste(x, k, X, Y, s, hand = 1) {
   x.save(); x.translate(X, Y); x.scale(s / 40, s / 40); x.lineCap = x.lineJoin = 'round';
   if (/^[ABXY1-9EFHR]$/.test(k)) { x.beginPath(); x.arc(0, 0, 19, 0, 7); x.fillStyle = TINTE; x.fill(); x.font = `29px ${F}`; x.fillStyle = HELL; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k, 0, 2); }
-  else if (/^Maus|^WASD$|^Leer$/.test(k)) { if (k === 'WASD' || k === 'Leer') { x.fillStyle = TINTE; x.beginPath(); x.roundRect(-27, -13, 54, 26, 6); x.fill(); x.font = `19px ${F}`; x.fillStyle = HELL; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k, 0, 1); } else { x.fillStyle = TINTE; x.beginPath(); x.roundRect(-13, -19, 26, 38, 12); x.fill(); x.fillStyle = '#ff5a40'; x.beginPath(); k === 'MausL' ? x.roundRect(-11, -17, 10, 16, [9, 0, 0, 0]) : x.roundRect(1, -17, 10, 16, [0, 9, 0, 0]); x.fill(); } }
+  else if (/^Maus|^WASD$|^Leer$/.test(k)) { if (k === 'WASD' || k === 'Leer') { x.fillStyle = TINTE; x.beginPath(); x.roundRect(-27, -13, 54, 26, 6); x.fill(); x.font = `19px ${F}`; x.fillStyle = HELL; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(uebersetze(k), 0, 1); } else { x.fillStyle = TINTE; x.beginPath(); x.roundRect(-13, -19, 26, 38, 12); x.fill(); x.fillStyle = '#ff5a40'; x.beginPath(); k === 'MausL' ? x.roundRect(-11, -17, 10, 16, [9, 0, 0, 0]) : x.roundRect(1, -17, 10, 16, [0, 9, 0, 0]); x.fill(); } }
   else { x.scale(hand, 1); x.lineWidth = 15; x.strokeStyle = TINTE; x.beginPath(); x.moveTo(2, -4); x.lineTo(-7, 17); x.stroke(); x.lineWidth = 17; x.beginPath(); x.moveTo(-6, -9); x.lineTo(9, -7); x.stroke(); const L = (w, c, p) => { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); }, on = n => k.startsWith(n) ? '#ff5a40' : '#8d7a66'; L(6, on('Abzug'), [[15, 2], [19, 9], [14, 14]]); L(6, on('Griff'), [[-1, 6], [-6, 17]]); L(4, on('Stick'), [[-6, -15], [-6, -20]]); L(6, on('Stick'), [[-11, -21], [-1, -21]]); }
   x.restore();
 }
