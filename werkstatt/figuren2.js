@@ -3,7 +3,7 @@ import { cap, clamp, ell, hex, knead, marble, mix, noise, rng, smax, smin, sst }
 import { THREE, V, bent, button, eye, glow, lathe, merge, put, rope, teil, twig } from './teile.js';
 import { brocken, IVORY, kruemel, schmatz, tooth } from './figuren.js';
 const RED = hex('#c2402f'), GOLD = hex('#e0a13a'), TIN = [.62, .64, .66], TAU = 6.28319;
-const beid = g => { const b = g.clone(), I = b.index.array, N = b.attributes.normal.array; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } for (let i = 0; i < N.length; i++) N[i] *= -1; return merge([g, b]); }; // von beiden Seiten sichtbar
+export const beid = g => { const b = g.clone(), I = b.index.array, N = b.attributes.normal.array; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } for (let i = 0; i < N.length; i++) N[i] *= -1; return merge([g, b]); }; // von beiden Seiten sichtbar
 // Kochtopf, falsch herum auf dem Kopf
 export const topf = (s = 1) => { const o = [lathe([[.375, 0], [.385, .015], [.36, .03], [.352, .06], [.35, .25], [.325, .285], [0, .29]], 'metall', TIN, .3, 26), lathe([[0, .275], [.318, .268], [.335, .24], [.336, .05], [.375, 0]], 'metall', TIN.map(v => v * .45), .5, 22), put(teil(new THREE.TorusGeometry(.352, .014, 6, 26), 'metall', RED, .4), 0, .2, 0, Math.PI / 2, 0, 0), put(teil(new THREE.CapsuleGeometry(.034, .34, 4, 8), 'knete', hex('#26222a'), .4), .58, .19, 0, 0, 0, Math.PI / 2 + .12), put(button(.05, GOLD, 2), .37, .19, 0, 0, 0, -Math.PI / 2)]; return put(merge(o), 0, 0, 0, 0, 0, 0, s); };
 const ORANGE = ['#d9863a', '#9a3f2a', '#f0cf8e']; export const blech = (P, seed) => schmatz(P, seed, { topf, farben: ORANGE }), dotz = (P, seed) => schmatz(P, seed, { farben: ORANGE }); // mit und ohne Topf
@@ -20,7 +20,7 @@ export function boeller({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed) {
   return merge(T);
 }
 
-const wing = (pts, L, B, colr) => { // Flügel aus bemalter Pappe: Umriss über die Spannweite
+export const wing = (pts, L, B, colr) => { // Flügel aus bemalter Pappe: Umriss über die Spannweite
   const nx = 9, nz = 5, P = [], C = [], U = [], I = []; for (let i = 0; i <= nx; i++) { const u = i / nx, k = u * (pts.length - 1), a = Math.min(pts.length - 2, Math.floor(k)), t = k - a, lo = mix(pts[a][0], pts[a + 1][0], t), hi = mix(pts[a][1], pts[a + 1][1], t); for (let j = 0; j <= nz; j++) { const v = j / nz, z = mix(lo, hi, v) * B, x = u * L; P.push(x, .05 * Math.sin(u * 3.1) * L + .02 * Math.sin(j * 2.4), z); C.push(...colr(u, v)); U.push(x, z); if (i < nx && j < nz) { const q = i * (nz + 1) + j; I.push(q, q + 1, q + nz + 1, q + 1, q + nz + 2, q + nz + 1); } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return teil(g, 'pappe', null, .85); };
 export function flatter({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed) { // Nachtfalter mit Pappflügeln

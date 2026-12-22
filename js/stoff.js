@@ -10,7 +10,12 @@ export const U = {
 const VERT = /* glsl */`
 attribute vec4 aux;
 #ifdef FX
-attribute vec4 iFx;
+attribute vec4 iFx,iD0,iD1,iD2,iSt;
+// Knete gibt nach: eine Delle drückt nach innen, der Rand quillt auf, und der Abdruck bleibt
+void delle(inout vec3 p,inout vec3 n,inout float ao,vec4 D,vec3 c,float R){
+  vec3 d=p-D.xyz,u=normalize(c-D.xyz);float q=dot(d,d)/(R*R),f=D.w*exp(-q*1.6),w=D.w*.3*exp(-(q-1.7)*(q-1.7)*1.5);
+  n=normalize(n+d*(2.56*f-2.1*w*(q-1.7))/R*dot(u,n));p+=u*(f*R*.8-w*R*.35);ao*=1.-.42*f;
+}
 #endif
 uniform float uTick;uniform vec4 uFx;
 varying vec3 vW,vN,vO,vG,vC;varying vec2 vU;varying vec4 vA,vF;
@@ -18,6 +23,11 @@ void main(){
   vec3 p=position,n=normal;vO=p;vG=n;vU=uv;vA=aux;vC=color.rgb*color.rgb;vF=uFx;
   int m=int(aux.z*15.9375+.5);
   if(m==3)p+=aux.w*vec3(.05*sin(uTick*.9+p.y*4.),.075*sin(uTick*.7+p.x*3.+p.z*2.),.11*sin(uTick*.8-p.x*3.4));
+  #ifdef FX
+  vec3 mi=vec3(0.,iFx.z*.5,0.);float dr=.2+iFx.z*.085;
+  if(iD0.w>0.)delle(p,n,vA.x,iD0,mi,dr);if(iD1.w>0.)delle(p,n,vA.x,iD1,mi,dr);if(iD2.w>0.)delle(p,n,vA.x,iD2,mi,dr);
+  if(iSt.w!=0.){vec3 a=iSt.xyz,q=p-mi;float l=1.+iSt.w,b=inversesqrt(l),t=dot(q,a);q=q*b+a*t*(l-b);p=q+mi;float o=dot(n,a);n=normalize(n/b+a*o*(1./l-1./b));p.y=max(p.y,position.y*min(1.,l));}
+  #endif
   mat4 M=modelMatrix;
   #ifdef USE_INSTANCING
   M=modelMatrix*instanceMatrix;

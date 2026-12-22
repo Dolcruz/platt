@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export const N = {}, META = {};
 export async function ladeNetze(tick = () => { }) {
-  const bin = f => fetch(f).then(r => { if (!r.ok) throw new Error('Modelle fehlen (' + r.status + ')'); return r.arrayBuffer(); }), [j, ...B] = await Promise.all([fetch('modelle/alles.json').then(r => r.json()), bin('modelle/alles.bin'), bin('modelle/ensemble.bin')]); tick(.4); Object.assign(META, j.meta);
+  const bin = f => fetch(f).then(r => { if (!r.ok) throw new Error('Modelle fehlen (' + r.status + ')'); return r.arrayBuffer(); }), [j, ...B] = await Promise.all([fetch('modelle/alles.json').then(r => r.json()), ...['alles', 'ensemble', 'drei'].map(k => bin(`modelle/${k}.bin`))]); tick(.4); Object.assign(META, j.meta);
   for (const [k, h] of Object.entries(j.netze)) {
     let o = h.o; const b = B[h.d], n = h.v, take = (T, c) => { const a = new T(b, o, c); o += a.byteLength; return a; }, un = (q, s, [lo, hi]) => { const f = new Float32Array(q.length); for (let i = 0; i < q.length; i++) f[i] = lo[i % s] + q[i] / 65535 * (hi[i % s] - lo[i % s]); return f; };
     const p = un(take(Uint16Array, n * 3), 3, h.p), u = un(take(Uint16Array, n * 2), 2, h.u), ix = take(Uint16Array, h.i), nn = take(Int8Array, n * 3), c = take(Uint8Array, n * 3), a = take(Uint8Array, n * 4), pad = (s, T) => { const d = new T(n * 4); for (let i = 0; i < n; i++) { d[i * 4] = s[i * 3]; d[i * 4 + 1] = s[i * 3 + 1]; d[i * 4 + 2] = s[i * 3 + 2]; } return d; };
