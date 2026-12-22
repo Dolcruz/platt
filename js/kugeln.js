@@ -25,6 +25,8 @@ export class Kugeln {
       if (sp > 1.9) for (const e of W.l) { if (['platt', 'weg', 'hand', 'haken', 'graebt'].includes(e.z) || (k.hat.get(e) || 0) > S.t || (e.z === 'steigt' && e.t < .8)) continue; const c = W.mitte(e, ax); if (Math.hypot(c.x - k.p.x, c.z - k.p.z) > k.r + W.r(e) * .85 || Math.abs(c.y - k.p.y) > k.r + W.h(e) * .55) continue; k.hat.set(e, S.t + .5); const g = e.A.masse * e.gr > 2.5; W.treffer(e, clamp(sp * .62, 1.4, 9) * this.rad * (k.r / .55), 'wurf', V(v.x, 0, v.z).multiplyScalar(.85).setY(3)); S.ton.hau(k.p, sp / 12); k.n = (k.n || 0) + 1; if (g) { v.x *= -.35; v.z *= -.35; } else v.multiplyScalar(.93); if (S.modus !== 'vogel') S.puls(.4, 40); }
       if (sp > 1 && !luft && (k.rt = (k.rt || 0) - dt) < 0) { k.rt = clamp(1.2 / sp, .08, .4); S.ton.rollen(k.p, clamp(sp / 12)); }
     }
-    let n = 0; for (const k of this.l) if (!k.weg) { m.compose(k.p, k.q, s.setScalar(k.r * [.5, 1.15, .95, 1][Math.min(3, k.pop * 4 | 0)])); this.I.setMatrixAt(n++, m); } this.I.count = n; this.I.visible = n > 0; this.I.instanceMatrix.needsUpdate = true;
+    this.bild();
+  }
+  bild() { let n = 0; for (const k of this.l) if (!k.weg) { m.compose(k.p, k.q, s.setScalar(k.r * [.5, 1.15, .95, 1][Math.min(3, k.pop * 4 | 0)])); this.I.setMatrixAt(n++, m); } this.I.count = n; this.I.visible = n > 0; this.I.instanceMatrix.needsUpdate = true;
   }
 }

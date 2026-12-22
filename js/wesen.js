@@ -100,7 +100,9 @@ export class Wesen {
       }
       if (o.p.y < h + .08 || o.t > 5) { platsch(); if (Math.hypot(o.p.x, o.p.z) < FELD && !imGraben(o.p.x, o.p.z)) s.fx.fladen(o.p.x, o.p.z, .5, f); return false; } return true;
     });
-    for (const k in this.S) { const I = this.S[k]; let i = 0; for (const o of this.sp) if (o.kind === k && i < 24) { m4.compose(o.p, q.setFromEuler(eu.set(o.t * 7, o.r, 0)), sc.setScalar(k === 'schnee' ? .27 : 1.15)); I.setMatrixAt(i++, m4); } I.count = i; I.visible = i > 0; I.instanceMatrix.needsUpdate = true; }
+    this.geschossBild();
+  }
+  geschossBild() { for (const k in this.S) { const I = this.S[k]; let i = 0; for (const o of this.sp) if (o.kind === k && i < 24) { m4.compose(o.p, q.setFromEuler(eu.set(o.t * 7, o.r, 0)), sc.setScalar(k === 'schnee' ? .27 : 1.15)); I.setMatrixAt(i++, m4); } I.count = i; I.visible = i > 0; I.instanceMatrix.needsUpdate = true; }
   }
   update(dt, tick, n) {
     const s = this.s, L = this.l, K = s.kopf, tz = this.tanz = Math.max(0, (this.tanz || 0) - dt);

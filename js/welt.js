@@ -7,7 +7,7 @@ import { KULISSEN } from './kulissen.js';
 import { clamp, hex, mix, noise, rng, sst, V } from './hilfe.js';
 const u8 = (g, col, aux) => { const n = g.attributes.position.count, C = new Uint8Array(n * 4), A = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { C.set(col(i).map(v => Math.sqrt(clamp(v)) * 255), i * 4); A.set(aux(i), i * 4); } g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aux', new THREE.BufferAttribute(A, 4, true)); return g; };
 export const netz = (g, m = stoff(), wirft = true) => { const o = new THREE.Mesh(g, m); if (wirft) o.layers.enable(1); return o; };
-const flach = (g, f, r = 40) => { const n = g.attributes.position.count; if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); return u8(g, () => f, () => [255, r, 0, 0]); };
+export const flach = (g, f, r = 40) => { const n = g.attributes.position.count; if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); return u8(g, () => f, () => [255, r, 0, 0]); };
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler();
 export class Welt {
   constructor(scene) {
