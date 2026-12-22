@@ -26,7 +26,7 @@ export class Haende {
     const y = d.subVectors(this.k, r.p).normalize().clone(), z = V(0, 0, 1).applyQuaternion(q), x = V().crossVectors(y, z).normalize(); z.crossVectors(x, y); this.hammer.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); this.hammer.position.copy(r.p); this.hammer.scale.setScalar(G); this.tempo = this.kv.length();
   }
   setStufe(n, gold = this.gold) { this.stufe = n; this.gold = gold; this.hammer.geometry = N['hammer' + n]; if (gold) this.hammer.geometry = this.vergoldet(n); }
-  vergoldet(n) { return (this.au ??= {})[n] ??= (() => { const g = N['hammer' + n].clone(), p = g.attributes.position, c = g.attributes.color = g.attributes.color.clone(), a = g.attributes.aux = g.attributes.aux.clone(); for (let i = 0; i < p.count; i++) if (p.getY(i) > .4) { const l = .75 + .35 * c.getY(i); c.setXYZ(i, Math.min(1, .98 * l), Math.min(1, .78 * l), .32 * l); a.setY(i, .28); a.setZ(i, 7 * 16 / 255); } return g; })(); }
+  vergoldet(n) { return (this.au ??= {})[n] ??= (() => { const g = N['hammer' + n].clone(), p = g.attributes.position, c = g.attributes.color = g.attributes.color.clone(), a = g.attributes.aux = g.attributes.aux.clone(); for (let i = 0; i < p.count; i++) if (p.getY(i) > .4) { const l = .62 + .42 * c.getY(i); c.setXYZ(i, .92 * l, .64 * l, .13 * l); a.setY(i, .3); a.setZ(i, 7 * 16 / 255); } return g; })(); }
   trifft(m, r) { return strecke(m, this.alt, this.k) < r + (this.gr - 1) * .36; }
   get amBoden() { return this.k.y < hoehe(this.k.x, this.k.z) + .14 * this.gr; }
 }
