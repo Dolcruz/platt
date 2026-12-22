@@ -3,11 +3,11 @@ import { cap, clamp, ell, hex, knead, marble, mix, noise, rng, smax, smin, sst }
 import { THREE, V, bent, button, eye, merge, put, rope, stone, teil, twig } from './teile.js';
 export const LAUF = 8, ANGRIFF = 4, PLATT = 3, ZAPPEL = 2; // Posen: 0..7 laufen, 8..11 pusten/kauen, 12..14 platt, 15..16 zappeln
 export const POSEN = [...Array(8)].map((_, i) => ({ p: i / 8 })).concat([0, .5, 1, .6].map((a, i) => ({ p: .1, a, w: i })), [.35, .78, 1].map(q => ({ p: .1, q })), [0, 1].map(z => ({ p: z * .5, z: 1, w: z })));
-const tooth = (r0, h, up, tilt, i, col) => { const g = new THREE.ConeGeometry(r0, h, 6, 2), P = g.attributes.position; for (let k = 0; k < P.count; k++) P.setX(k, P.getX(k) + noise(k, i, 1) * r0 * .25); g.computeVertexNormals(); teil(g, 'knete', col, .35); return put(g, 0, 0, 0, 0, 0, (up ? 0 : Math.PI) + tilt); };
-const IVORY = hex('#f3e6bd');
+export const tooth = (r0, h, up, tilt, i, col) => { const g = new THREE.ConeGeometry(r0, h, 6, 2), P = g.attributes.position; for (let k = 0; k < P.count; k++) P.setX(k, P.getX(k) + noise(k, i, 1) * r0 * .25); g.computeVertexNormals(); teil(g, 'knete', col, .35); return put(g, 0, 0, 0, 0, 0, (up ? 0 : Math.PI) + tilt); };
+export const IVORY = hex('#f3e6bd');
 
-export function schmatz({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed) {
-  const SKIN = hex('#c9566a'), DARK = hex('#7d3a72'), BELLY = hex('#efb58e'), MOUTH = hex('#3d1030'), TONGUE = hex('#e8788a'), WART = hex('#e59a3c');
+export function schmatz({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed, { topf = null, farben = ['#c9566a', '#7d3a72', '#efb58e'] } = {}) {
+  const [SKIN, DARK, BELLY] = farben.map(hex), MOUTH = hex('#3d1030'), TONGUE = hex('#e8788a'), WART = hex('#e59a3c');
   const a = p * Math.PI * 2, S = Math.sin(a), C = Math.cos(a), bob = Math.abs(C) * .05 + att * .04, sw = S * .07 + (zap ? (w - .5) * .3 : 0), up = zap || att;
   const legs = [-1, 1].map(s => { const k = s * S; return zap ? { hip: [s * .2, .42 + bob, 0], foot: [s * .3, .06, (w ? s : -s) * .22] } : { hip: [s * .2, .42 + bob, 0], foot: [s * .23, .09 + Math.max(0, s * C) * .16, k * .26 + .03] }; });
   const arms = [-1, 1].map(s => { const k = -s * S, d = { sh: [s * .36, .98 + bob, .02], el: [s * .56, .62 + bob, -.04 + k * .16], ha: [s * .52, .27 + bob * .5 + Math.max(0, k) * .06, .14 + k * .26] }, u = zap ? { el: [s * .62, 1.15, .1], ha: [s * (.72 - .12 * (w ? s : -s)), 1.5 + .1 * (w ? s : -s), .12] } : { el: [s * .6, .96 + bob, .2], ha: [s * .47, 1.22 + bob, .48] }; for (const n of ['el', 'ha']) d[n] = d[n].map((v, i) => mix(v, u[n][i], up)); return d; });
@@ -25,7 +25,8 @@ export function schmatz({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed) {
   [-.19, -.115, -.03, .06, .14, .205].forEach((x, i) => { const h = .07 + r() * .05, u = i % 2, y0 = .9 + bob - .28 * x * x; at(tooth(.03 + r() * .012, h, u, (r() - .5) * .5, i, IVORY), x, u ? y0 - open + h * .3 : y0 + open - h * .26, .405 - .5 * x * x); });
   for (const W of warts) { let [a, b, c] = W; const s = Math.sign(c); c = s * .6; for (let k = 0; k < 40; k++) { const d = raw(a, b + bob, c + lean(b)); if (d < .002) break; c -= s * d * .8; } at(teil(new THREE.SphereGeometry(W[3], 8, 6), 'knete', WART.map(v => v * (.85 + r() * .25)), .45), a, b + bob, c); }
   for (const [x, y, z, e, s] of [[-.15, 1.255, .285, .112, 1], [.135, 1.285, .275, .082, 2]]) T.push(eye(e, s, [noise(seed, s, 1) * .35, noise(seed, s, 5) * .25 + q * 1.2 + att * .3, 1]).translate(x * sx, (y + bob) * sy + e * q * .8, (z + lean(y)) * sx));
-  [[-.2, 1.36, -.02, -.5], [.2, 1.38, -.04, .42]].forEach(([x, y, z, t], i) => { t += (t < 0 ? -q : q) * .9; const m = g => { put(g, 0, 0, 0, -.15, 0, -t); at(g, x, y + bob, z); }; m(twig(new THREE.CatmullRomCurve3([V(0, -.05, 0), V(0, .13, .01), V(i ? .05 : -.04, .25, .03), V(i ? .03 : -.1, .36, 0)]), .028, .013, i + 5, 8, 6)); m(twig(new THREE.CatmullRomCurve3([V(0, .15, .01), V(i ? -.05 : .06, .22, .02), V(i ? -.08 : .11, .3, .05)]), .017, .009, i + 9, 5, 5)); });
+  if (topf) at(put(topf(), 0, 0, 0, -.1 + (zap ? .1 * w : 0), .5, .06 * S), .01, 1.36 + bob - (q > .5 ? .02 : 0), -.02);
+  else [[-.2, 1.36, -.02, -.5], [.2, 1.38, -.04, .42]].forEach(([x, y, z, t], i) => { t += (t < 0 ? -q : q) * .9; const m = g => { put(g, 0, 0, 0, -.15, 0, -t); at(g, x, y + bob, z); }; m(twig(new THREE.CatmullRomCurve3([V(0, -.05, 0), V(0, .13, .01), V(i ? .05 : -.04, .25, .03), V(i ? .03 : -.1, .36, 0)]), .028, .013, i + 5, 8, 6)); m(twig(new THREE.CatmullRomCurve3([V(0, .15, .01), V(i ? -.05 : .06, .22, .02), V(i ? -.08 : .11, .3, .05)]), .017, .009, i + 9, 5, 5)); });
   return merge(T);
 }
 
@@ -41,8 +42,8 @@ export function kruemel({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed) {
   return merge(T);
 }
 
-export function brocken({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed) { // Koloss auf Fäusten, mit Steinen und Kronkorken im Rücken
-  const A = hex('#4d7791'), B = hex('#2c3a63'), BE = hex('#b9b79a'), MO = hex('#1d1430'), a = p * Math.PI * 2, S = Math.sin(a), C = Math.cos(a), bob = Math.abs(C) * .06, sw = S * .05, sy = mix(1, .17, q), sx = mix(1, 1.5, q), open = .07 + .025 * Math.sin(a * 2) + att * .12 + zap * .08, up = att || zap;
+export function brocken({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed, { krone = null, farben = ['#4d7791', '#2c3a63', '#b9b79a'] } = {}) { // Koloss auf Fäusten, mit Steinen und Kronkorken im Rücken
+  const [A, B, BE] = farben.map(hex), MO = hex('#1d1430'), a = p * Math.PI * 2, S = Math.sin(a), C = Math.cos(a), bob = Math.abs(C) * .06, sw = S * .05, sy = mix(1, .17, q), sx = mix(1, 1.5, q), open = .07 + .025 * Math.sin(a * 2) + att * .12 + zap * .08, up = att || zap;
   const legs = [-1, 1].map(s => [s * .42, .13 + Math.max(0, s * C) * .16, s * S * .28 - .1]), arms = [-1, 1].map(s => { const k = -s * S, d = [[s * 1.12, .95 + bob, .2 + k * .2], [s * .98, .3 + Math.max(0, -s * C) * .2, .55 + k * .35]], u = [[s * 1.2, 1.8, .2], [s * .8, 2.35 - (zap ? w * .2 : 0), .55]]; return d.map((v, i) => v.map((x, j) => mix(x, u[i][j], up))); });
   const HY = 1.38 + bob + att * .1, mouth = (x, y, z) => ell(x, y - HY + .12, z - .98, .3, open, .3);
   const raw = (x, y, z) => { const c = Math.cos(sw), s = Math.sin(sw), X = x * c - (y - .8) * s, Y = x * s + (y - .8) * c + .8;
@@ -54,7 +55,6 @@ export function brocken({ p = 0, q = 0, a: att = 0, z: zap = 0, w = 0 }, seed) {
   const R = q > 0 ? 2.1 : 1.6, T = [knead(f, [-R, -.04, -1.35], [R, (up ? 2.75 : 2.4) * sy + .1, 1.6], .042, color, { ao: 1.7 })], r = rng(5), at = (g, x, y, z) => T.push(g.translate(x * sx, y * sy, z * sx));
   for (const [x, u, h] of [[-.24, 1, .24], [.25, 1, .28], [-.08, 1, .1], [.1, 1, .12], [-.14, 0, .1], [.02, 0, .08], [.17, 0, .11]]) at(tooth(h * .28, h, u, x * -.5, x * 30, IVORY), x, u ? HY - .1 - open + h * .42 : HY - .1 + open - h * .2, 1.0 - Math.abs(x) * .3);
   for (const [x, e, s] of [[-.17, .075, 1], [.04, .055, 2], [.21, .085, 3]]) T.push(eye(e, s, [noise(seed, s, 1) * .4, q * 1.2 - .1, 1]).translate(x * sx, (HY + .16 + e * .3) * sy + e * q, (.97 - x * x) * sx));
-  if (q < .9) { [[-.35, 2.05, -.42, .2], [.2, 2.15, -.35, .26], [.55, 1.85, -.35, .17], [-.05, 1.8, -.68, .22], [-.62, 1.7, -.3, .15]].forEach(([x, y, z, s], i) => at(stone(s, i + 3, r, 2), x, y + bob, z)); at(put(button(.17, hex('#d9a13a')), 0, 0, 0, .5, 0, .5), -.3, 2.2 + bob, .02); at(put(button(.13, hex('#c2402f'), 2), 0, 0, 0, .3, 0, -.7), .6, 2.02 + bob, .1); }
+  if (krone) krone(T, { at, HY, bob, q, S, seed }); else if (q < .9) { [[-.35, 2.05, -.42, .2], [.2, 2.15, -.35, .26], [.55, 1.85, -.35, .17], [-.05, 1.8, -.68, .22], [-.62, 1.7, -.3, .15]].forEach(([x, y, z, s], i) => at(stone(s, i + 3, r, 2), x, y + bob, z)); at(put(button(.17, hex('#d9a13a')), 0, 0, 0, .5, 0, .5), -.3, 2.2 + bob, .02); at(put(button(.13, hex('#c2402f'), 2), 0, 0, 0, .3, 0, -.7), .6, 2.02 + bob, .1); }
   return merge(T);
 }
-export const ARTEN = { kruemel: { f: kruemel, n: [2800, 650] }, schmatz: { f: schmatz, n: [5200, 1100] }, brocken: { f: brocken, n: [6200, 1400] } };

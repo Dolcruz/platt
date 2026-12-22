@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 export const N = {}, META = {};
 export async function ladeNetze(tick = () => { }) {
-  const [j, b] = await Promise.all([fetch('modelle/alles.json').then(r => r.json()), fetch('modelle/alles.bin').then(r => { if (!r.ok) throw new Error('Modelle fehlen (' + r.status + ')'); return r.arrayBuffer(); })]); tick(.4); Object.assign(META, j.meta);
+  const bin = f => fetch(f).then(r => { if (!r.ok) throw new Error('Modelle fehlen (' + r.status + ')'); return r.arrayBuffer(); }), [j, ...B] = await Promise.all([fetch('modelle/alles.json').then(r => r.json()), bin('modelle/alles.bin'), bin('modelle/ensemble.bin')]); tick(.4); Object.assign(META, j.meta);
   for (const [k, h] of Object.entries(j.netze)) {
-    let o = h.o; const n = h.v, take = (T, c) => { const a = new T(b, o, c); o += a.byteLength; return a; }, un = (q, s, [lo, hi]) => { const f = new Float32Array(q.length); for (let i = 0; i < q.length; i++) f[i] = lo[i % s] + q[i] / 65535 * (hi[i % s] - lo[i % s]); return f; };
+    let o = h.o; const b = B[h.d], n = h.v, take = (T, c) => { const a = new T(b, o, c); o += a.byteLength; return a; }, un = (q, s, [lo, hi]) => { const f = new Float32Array(q.length); for (let i = 0; i < q.length; i++) f[i] = lo[i % s] + q[i] / 65535 * (hi[i % s] - lo[i % s]); return f; };
     const p = un(take(Uint16Array, n * 3), 3, h.p), u = un(take(Uint16Array, n * 2), 2, h.u), ix = take(Uint16Array, h.i), nn = take(Int8Array, n * 3), c = take(Uint8Array, n * 3), a = take(Uint8Array, n * 4), pad = (s, T) => { const d = new T(n * 4); for (let i = 0; i < n; i++) { d[i * 4] = s[i * 3]; d[i * 4 + 1] = s[i * 3 + 1]; d[i * 4 + 2] = s[i * 3 + 2]; } return d; };
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(pad(nn, Int8Array), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(pad(c, Uint8Array), 4, true)); g.setAttribute('aux', new THREE.BufferAttribute(new Uint8Array(a), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(ix), 1)); g.computeBoundingSphere(); g.name = k; N[k] = g;
   } tick(.6);
