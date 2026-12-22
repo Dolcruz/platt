@@ -6,7 +6,7 @@
 
 *A clay movie, and you bring the hammer. Tower defense for Meta Quest, fully playable in English and German.*
 
-Den Trailer gibt es [auf Deutsch](store/trailer-de.mp4) und [in English](store/trailer-en.mp4). Jedes Bild darin kommt aus dem Spiel.
+Den Trailer gibt es [auf Deutsch](store/trailer-de.mp4) und [in English](store/trailer-en.mp4). Alles darin kommt aus dem Spiel, nur das Zimmer um den Tisch herum ist nachgestellt: In der Brille siehst du dort dein eigenes.
 
 ![Das Ensemble: sechzehn Knetmonster](store/bilder/ensemble.jpg)
 
