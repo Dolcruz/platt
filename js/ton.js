@@ -1,6 +1,8 @@
-// Klang ohne Audiodateien: alle Instrumente und Geräusche werden beim Start gerechnet.
+// Geräusche ohne Audiodateien: alles wird beim Start gerechnet. Die Musik spielt das Orchester aus musik.js,
+// die kleinen gerechneten Instrumente hier springen nur ein, wenn die Dateien fehlen.
 // Benutzt nur Sample, Lautstärke und Richtung, damit es in der Quest-App genauso klingt wie im Browser.
 import { clamp } from './hilfe.js';
+import { Orchester } from './musik.js';
 const SR = 32000, TAU = 6.28319, rnd = () => Math.random() * 2 - 1, midi = m => 440 * 2 ** ((m - 69) / 12);
 const mach = (len, f) => { const n = len * SR | 0, d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = f(i / SR, i, n); return d; };
 const tief = (d, f, res = 0) => { const k = 1 - Math.exp(-TAU * f / SR); let a = 0, b = 0; for (let i = 0; i < d.length; i++) { a += k * (d[i] - a + res * (a - b)); b += k * (a - b); d[i] = b; } return d; };
@@ -93,7 +95,7 @@ const _ = 0, SATZ = {
 };
 const LAGEN = { kal: [57, 64, 69, 76, 81], bass: [33, 40, 45, 50], fl: [62, 69, 76], uke: [57, 64, 69], glo: [72, 79, 86], mar: [40, 47, 54, 61, 68, 75], tuba: [31, 38, 45] };
 export class Ton {
-  ctx = null; stufe = 0; nacht = false; boss = false; set = 'wiese'; wind = 0; aus = false; st = []; kopf = null; warte = {};
+  ctx = null; stufe = 0; nacht = false; boss = false; set = 'wiese'; wind = 0; aus = false; st = []; kopf = null; warte = {}; orch = new Orchester(this); bossNacht = false;
   init() { // aus einer Nutzergeste oder beim Start der App
     if (this.ctx) { this.ctx.resume?.()?.catch?.(() => { }); return; } const c = this.ctx = new (globalThis.AudioContext || globalThis.webkitAudioContext)({ latencyHint: 'interactive' }); c.resume?.()?.catch?.(() => { }); this.B = {}; for (const [k, d] of Object.entries(this.K || klaenge())) { const b = c.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); this.B[k] = b; } this.K = null;
     const g = v => { const n = c.createGain(); n.gain.value = v; return n; }; this.m = g(.9); this.m.connect(c.destination); this.mu = g(.5); this.mu.connect(this.m); this.fx = g(1); this.fx.connect(this.m); this.f = this.schleife('feuer', V0, .0); this.gr = this.schleife('grillen', null, 0); this.vo = this.schleife('voegel', null, 0); this.wl = this.schleife('windl', null, 0); this.t0 = c.currentTime + .15; this.n = 0;
@@ -110,7 +112,8 @@ export class Ton {
   update(kopf) {
     this.kopf = kopf; const c = this.ctx; if (!c) return; const now = c.currentTime, N = this.nacht, P = N && this.boss ? SATZ.boss : (SATZ[this.set] || SATZ.wiese)[N ? 'nacht' : 'tag']; if (P !== this.P) { this.P = P; this.n = 0; if (this.tn !== undefined) this.tn = Math.max(this.tn, now + .05); } const E = 30 / (P.bpm + (N ? this.stufe * 6 : 0)); if (this.f.pan) { const v = this.stell(this.f.pan, V0); this.f.g.setTargetAtTime(.55 * v * (kopf.glut > 0 && !this.kino ? 1 : 0), now, .1); }
     const w = this.set === 'winter'; this.gr.g.setTargetAtTime(N ? (w ? 0 : this.set === 'pilz' ? .045 : .035) : 0, now, .8); this.vo.g.setTargetAtTime(N || w || this.kino ? 0 : .035, now, .8); this.wl.g.setTargetAtTime(this.kino ? 0 : this.wind ? .5 : w ? .07 : 0, now, this.wind ? .12 : .4);
-    if (now - this.tn > 1 || this.tn === undefined) this.tn = now + .05; while (this.tn < now + .12) { const s = this.n % P.L, t = this.tn + (s % 2 ? E * P.sw : 0); this.schlag(P, this.n, s, t); this.n++; this.tn += E; }
+    const O = this.orch, se = this.set, bn = se === 'tisch' ? 'finale' : 'boss'; O.brauche([se + '_tag', se + '_nacht', se + '_nacht_heiss', 'sieg', 'verloren', 'kino', ...(this.bossNacht ? [bn, 'bossrein', 'preis', 'abspann'] : [])]); const spielt = O.update(this.still ? null : this.kino ? this.kino : N ? this.boss ? bn : se + '_nacht' : se + '_tag', this.stufe);
+    if (now - this.tn > 1 || this.tn === undefined) this.tn = now + .05; while (this.tn < now + .12) { const s = this.n % P.L, t = this.tn + (s % 2 ? E * P.sw : 0); if (!spielt) this.schlag(P, this.n, s, t); this.n++; this.tn += E; }
   }
   schlag(P, n, s, t) {
     if (this.still || this.kino) return; const T = n / P.L | 0, I = this.stufe, v = () => .85 + Math.random() * .3, k = T % P.bass.length, B = P.bass[k][s], M = P.mel[T % P.mel.length][s], A = P.ak[k], R = T / P.mel.length | 0, mitte = P.L === 6 ? 3 : 4, sp = (a, l, r = 1) => this.spiel(a, l * v(), r, null, this.mu, t), LT = { fl: .17, kal: .34, glo: .2, mar: .34 };
@@ -121,7 +124,8 @@ export class Ton {
     } else { const u = R % 2; if (B) this.note(P.bi, B, .42 * v(), t); if (M && !u) this.note(P.mi[0], M, LT[P.mi[0]] * .88 * v(), t); if (u && s % 2 === 0) this.note(P.mi[1], A[(s / 2) % 3] + 12, .2 * v(), t); if (P.off.includes(s)) { for (const [i, m] of A.entries()) this.note(P.ai, m, .08 * v(), t + i * .012); sp(P.L === 6 ? 'schelle' : 'rassel', P.L === 6 ? .035 : .06); } }
   }
   melodie(l, art = 'kal', d = .11, v = .5) { const c = this.ctx; if (c) l.forEach((m, i) => m && this.note(art, m, v, c.currentTime + i * d, this.fx)); }
-  sieg() { this.melodie([65, 69, 72, 77, 0, 72, 77, 81], 'kal', .11, .55); this.melodie([53, 0, 0, 53, 0, 0, 53], 'bass', .11, .7); } fanfare() { this.melodie([65, 69, 72, 77, 72, 77, 81, 84, 0, 81, 84, 89], 'kal', .13, .55); this.melodie([65, 0, 69, 0, 72, 0, 77, 0, 0, 77], 'fl', .13, .3); } aus1() { this.melodie([74, 73, 72, 71, 70, 0, 57], 'fl', .24, .32); this.melodie([50, 49, 48, 47, 46, 0, 38], 'bass', .24, .7); }
+  bossrein() { if (!this.orch.einwurf('bossrein', 2.9)) { this.spiel('gong', .8, .5); this.spiel('trom', .8, .7); } }
+  sieg() { if (this.orch.einwurf('sieg')) return; this.melodie([65, 69, 72, 77, 0, 72, 77, 81], 'kal', .11, .55); this.melodie([53, 0, 0, 53, 0, 0, 53], 'bass', .11, .7); } fanfare() { if (this.orch.einwurf('preis')) return; this.melodie([65, 69, 72, 77, 72, 77, 81, 84, 0, 81, 84, 89], 'kal', .13, .55); this.melodie([65, 0, 69, 0, 72, 0, 77, 0, 0, 77], 'fl', .13, .3); } aus1() { if (this.orch.einwurf('verloren')) return; this.melodie([74, 73, 72, 71, 70, 0, 57], 'fl', .24, .32); this.melodie([50, 49, 48, 47, 46, 0, 38], 'bass', .24, .7); }
   z(v = .06) { return 1 - v + Math.random() * v * 2; }
   matsch(p, m) { if (!this.bremse('m', .03)) this.spiel('matsch' + (m > 2.5 ? 2 : Math.random() * 2 | 0), m > 2.5 ? 1 : .75, this.z(.12) * (m < .7 ? 1.35 : 1), p); }
   hau(p, k) { this.spiel('hau' + (Math.random() * 2 | 0), clamp(.45 + k * .5, 0, 1), this.z(.08), p); } stoss(p, v = .7) { if (!this.bremse('s', .04)) this.spiel('stoss', v, this.z(.1), p); } boden(p) { this.spiel('boden', .9, this.z(), p); } zisch(p, v) { if (!this.bremse('z', .16)) this.spiel('zisch', clamp(v, 0, .5), .8 + v * .5, p); }
