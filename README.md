@@ -8,6 +8,8 @@
 
 Den Trailer gibt es [auf Deutsch](store/trailer-de.mp4) und [in English](store/trailer-en.mp4). Jedes Bild darin kommt aus dem Spiel.
 
+![Das Ensemble: sechzehn Knetmonster](store/bilder/ensemble.jpg)
+
 ## Was drin steckt
 
 - **Vier Kulissen, vierundzwanzig Nächte:** Wiese, Winter, Pilzwald und der Schreibtisch, auf dem alles gebastelt wurde. Jede hat eigene Gegner, eigene Spielregeln und einen Boss.
