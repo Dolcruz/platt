@@ -6,6 +6,7 @@ export const SPRUECHE = {
   feuer: ['Das Feuer! DAS FEUER!', 'Die pusten uns das Licht aus!', 'Hinter dir pustet einer!'],
   knapp: ['Ich seh gleich nichts mehr!', 'Noch ein Pusten und wir drehen im Dunkeln!'],
   boss: ['Oh. Der ist groß.', 'Der stand so nicht im Drehbuch!'],
+  leichter: ['Zu wild? Im Drehbuch steht auch Gemütlich.', 'Im Drehbuch geht es auch gemütlicher. Verrät keiner!'],
   helf: ['Türme allein schaffen das nicht. Hau mit!', 'Ohne dich trödeln die Türme. Zieh dich in einen rein!', 'Bleib in Bewegung! Wo du bist, da läuft es.'],
   verloren: ['Und aus! Noch mal von vorn.', 'Das schneiden wir raus. Noch mal!', 'Kann passieren. Mir nicht, aber dir.'],
   drei: ['Perfekt! Das nehmen wir!', 'Drei Sterne! Ich weine Eier!', 'So macht man Kino!'],
