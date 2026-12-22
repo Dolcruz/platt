@@ -25,6 +25,8 @@ export const ARTEN = {
   batzen: { name: 'Der Große Batzen', h: 3.0, r: 1.12, hp: 230, v: .36, geld: 300, puste: 8, takt: 2, schritt: 1.9, max: 2, farbe: ['#c9566a', '#4d7791'], kau: 40, masse: 14, haut: 2.1, boss: true, spuckt: 'klump', stimme: 'brocken' },
   wurmglied: { name: 'Lulatsch', h: 1.1, r: .56, hp: 20, v: .92, geld: 14, puste: 0, takt: 9, schritt: 1.0, max: 24, farbe: ['#e2703a', '#b0335a'], kau: 0, masse: 5, wurm: true, stimme: 'schmatz' }
 };
+export const TITEL = ['titelP', 'titelL', 'titelA', 'titelT', 'titelU']; // P L A T T, jeder Buchstabe ein Wesen
+[['#d8432f', '#8f1f2c'], ['#f0a62c', '#c4611d'], ['#2f9d8f', '#1d5a68'], ['#4f7fc4', '#2c3a7a'], ['#e0668c', '#9a2f6a']].forEach((farbe, i) => { ARTEN[TITEL[i]] = { name: 'Buchstabe', h: 1.6, r: .42, hp: .1, v: 1.5, geld: 0, puste: 0, takt: 1, schritt: .7, max: 2, farbe, kau: 0, masse: .9, titel: true, stimme: i % 2 ? 'kruemel' : 'schmatz' }; });
 const D = { x: 0, z: 0 }, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler(0, 0, 0, 'YXZ'), sc = V(), tp = V(), dq = new THREE.Quaternion(), ax = V(), weiss = new THREE.Color(), fb = new THREE.Color();
 const FXA = ['iFx', 'iD0', 'iD1', 'iD2', 'iSt'], FOLGE = [-.42, -.3, .26, .14, -.12, .06, 0]; // Stauchen und Nachfedern, ein Wert je Einzelbild
 const MATSCH = { spucke: [[.55, .8, .28], 1.15], schnee: [[.94, .96, .97], .27], klump: [[[.79, .34, .42], [.3, .47, .57], [.78, .78, .25], [.85, .53, .23]], 2.3] };
@@ -55,7 +57,14 @@ export class Wesen {
   }
   gemopst(e) { const s = this.s, n = Math.min(s.geld, Math.round(10 + s.geld * .1)); e.sack = n || .01; s.geld -= n; s.fx.wort(17, this.mitte(e).setY(e.p.y + 2)); s.ton.nein(); s.ton.murren(e.p, 'kruemel', .7); s.puls(.6, 90); if (n) s.sagt('gemopst'); }
   werde(e, art) { this.vor(art); e.de = null; e.art = art; e.A = ARTEN[art]; }
-  get lebend() { let n = 0; for (const e of this.l) if (e.z !== 'platt' && e.z !== 'weg') n++; return n; }
+  // Der Titel steht am Lagerfeuer und wartet darauf, platt gehauen zu werden
+  titelAuf() { this.tl = TITEL.map((a, i) => { const e = this.neu(a, 0, { gr: .6, hp: .1 }), w = (i - 2) * .265 - (i ? .17 : .23); e.heim = { x: Math.sin(w) * 1.85, z: 4.55 - Math.cos(w) * 1.85 }; e.ry = e.sry = Math.atan2(-e.heim.x, 4.55 - e.heim.z); e.p.set(e.heim.x, 5 + i * 1.6, e.heim.z); e.sp.copy(e.p); e.farbe.set('#fff'); e.nr = i; e.z = 'flug'; e.v.set(0, 0, 0); e.auf = true; return e; }); }
+  titelAb() { this.tl.forEach((e, i) => { e.ab = .15 + i * .13; e.bleibt = (e.z === 'platt' ? e.t : 0) + 4.5 + i * .1; }); this.tl = null; }
+  titelTun(e, dt, tick, n) {
+    const s = this.s, H = e.heim, dx = H.x - e.p.x, dz = H.z - e.p.z, d = Math.hypot(dx, dz), R = Math.atan2(-H.x, 4.55 - H.z); if (e.ab !== undefined && (e.ab -= dt) < 0) { this.stauch(e, ax.set(0, 1, 0), 1); this.platt(e); return; }
+    if (d > .06) { const v = Math.min(d, 1.6 * dt); e.p.x += dx / d * v; e.p.z += dz / d * v; e.ry += winkel(Math.atan2(dx, dz) - e.ry) * (1 - Math.exp(-dt * 8)); e.phase += v / (e.A.schritt * e.gr) * 8; e.jubel = 0; } else { e.ry += winkel(R - e.ry) * (1 - Math.exp(-dt * 6)); const w = (s.t * .62 - e.nr * .055) % 1; e.jubel = w < .2 ? w / .2 : 0; e.phase += dt * 2.4; } e.p.y = hoehe(e.p.x, e.p.z) + (e.jubel ? Math.sin(e.jubel * Math.PI) * .22 : 0);
+  }
+  get lebend() { let n = 0; for (const e of this.l) if (e.z !== 'platt' && e.z !== 'weg' && !e.A.titel) n++; return n; }
   r(e) { return e.A.r * e.gr; } h(e) { return e.A.h * e.gr; }
   mitte(e, o = V()) { return o.copy(e.p).setY(e.p.y + this.h(e) * .55); }
   zielbar(e) { return !(e.z === 'platt' || e.z === 'weg' || e.z === 'hand' || e.z === 'haken' || e.z === 'graebt' || (e.z === 'steigt' && e.t < .8)); }
@@ -87,7 +96,7 @@ export class Wesen {
   zimmer(e, F) { // in Mixed Reality klatscht es auf den echten Fußboden und bleibt eine Weile kleben
     const s = this.s, W = Math.hypot(e.p.x, e.p.z), k = (FELD - 2) / W; if (!e.tot) s.beute(e, 'rand', V(e.p.x * k, 1.5, e.p.z * k)); if (e.A.wurm) this.reissen(e); e.tot = true; e.hp = 0; e.p.y = F; e.gr *= s.massstab / 16; e.z = 'platt'; e.t = 0; e.bleibt = 7; e.v.set(0, 0, 0); s.ton.matsch(e.p, 1.6); s.fx.spritzer(V(e.p.x, F + 1, e.p.z), 16, e.A.rgb, s.massstab * .16, .3); s.puls(.5, 50); if (!s.gesehen.zimmer) { s.gesehen.zimmer = 1; s.ansagen.push(['Auf den Fußboden!', 'Das saugst du aber selbst weg']); }
   }
-  platt(e) { e.schwer = 0; e.z = 'platt'; e.t = 0; e.p.y = hoehe(e.p.x, e.p.z); this.s.ton.matsch(e.p, e.A.masse * e.gr); this.s.fx.fladen(e.p.x, e.p.z, this.r(e) * 1.9, e.trocken > .7 ? [.5, .42, .32] : e.A.rgb[0]); }
+  platt(e) { e.schwer = 0; if (e.A.titel) { e.ry = Math.atan2(-e.p.x * .5, 6 - e.p.z); e.bleibt ??= 1e9; } e.z = 'platt'; e.t = 0; e.p.y = hoehe(e.p.x, e.p.z); this.s.ton.matsch(e.p, e.A.masse * e.gr); if (!e.A.titel) this.s.fx.fladen(e.p.x, e.p.z, this.r(e) * 1.9, e.trocken > .7 ? [.5, .42, .32] : e.A.rgb[0]); }
   plumps(e) { const s = this.s, p = V(e.p.x, -.3, e.p.z); s.ton.plumps(p); s.fx.spritzer(p, 22, [[.3, .75, .8], [.6, .9, .95]], 4.2, .07, 1.5); s.fx.wort(7, p.clone().setY(1.3)); if (!e.tot) s.beute(e, 'wasser', p); if (e.A.knall) { e.z = 'weg'; return; } e.z = 'weg'; }
   blas(e, x, z, k, kalt, dauer) { // Wind: schiebt, und Leichtes hebt ab
     if (!this.zielbar(e)) return; const A = e.A, m = A.masse * e.gr; let g = k / (m > 2.5 ? Math.sqrt(m) * 1.25 : m > .8 ? 1.15 : 1); if (m > 2.5) { g /= 1 + (e.wm || 0) * .09; e.wm = (e.wm || 0) + g * Math.hypot(x, z); } /* Dicke stemmen sich mit der Zeit dagegen */ e.wx = (e.wx || 0) + x * g; e.wz = (e.wz || 0) + z * g; const b = Math.hypot(e.wx, e.wz); if (b > 8.5) { e.wx *= 8.5 / b; e.wz *= 8.5 / b; } if (kalt) e.kalt = Math.max(e.kalt, kalt); if (!dauer) e.blitz = Math.max(e.blitz, .5); if (m < 2 && !A.luft && b > (dauer ? 7.2 : 5.4) && e.z !== 'flug') { e.z = 'flug'; e.t = 0; e.v.set(e.wx * .95, 3, e.wz * .95); e.wx = e.wz = 0; }
@@ -97,8 +106,9 @@ export class Wesen {
     const s = this.s, v = e.v.length(); if (v < 3) return; for (const o of this.l) if (o !== e && !FREI[o.z] && !(e.traf?.has(o)) && o.p.distanceTo(e.p) < this.r(e) + this.r(o) + .12) { (e.traf ??= new Set()).add(o); const dom = s.hat('domino'); this.treffer(o, (e.wurf ? 4 : o2) * (dom ? 2 : 1), 'wurf', e.v.clone().multiplyScalar(dom ? .85 : .6)); if (dom && o.z === 'flug') o.wurf = true; s.ton.stoss(e.p); s.fx.wort(3, this.mitte(e)); if (e.A.knall) { this.knall(e, 'wurf'); return; } if (!e.tot && !TOT[e.z]) { this.treffer(e, e.wurf ? 3 : 1, 'wurf', null); if (e.z !== 'flug') return; } }
   }
   flug(e, dt) {
-    e.v.y -= (e.schwer || 12) * dt; e.p.addScaledVector(e.v, dt); e.ry += dt * 7; const s = this.s; this.stossen(e, dt); if (e.z !== 'flug') return;
+    e.v.y -= (e.schwer || 12) * dt; e.p.addScaledVector(e.v, dt); e.ry += dt * 7; const s = this.s; if (!e.auf) this.stossen(e, dt); if (e.z !== 'flug') return;
     const h = hoehe(e.p.x, e.p.z); if (Math.hypot(e.p.x, e.p.z) > FELD + .3) { const F = s.arBoden(); if (F < 0 && e.p.y < F) { this.zimmer(e, F); return; } if (!F && e.p.y < -6) { s.weite?.(e); if (!e.tot) s.beute(e, 'rand', V(e.p.x * .95, .4, e.p.z * .95)); if (e.A.wurm) this.reissen(e); e.z = 'weg'; } return; }
+    if (e.p.y <= h && e.auf) { e.auf = false; e.p.y = h; e.z = 'lauf'; e.t = 0; this.stauch(e, ax.set(0, 1, 0), 1.2); s.ton.boing(e.p, .5); s.ton.stoss(e.p, .5); s.fx.ring(e.p, 1.1); return; }
     if (e.p.y <= h) {
       if (imGraben(e.p.x, e.p.z, -.2)) { this.plumps(e); return; } e.p.y = h; e.schwer = 0; s.weite?.(e); if (e.A.masse > .5) s.wippen.landung(e.p, 1); if (e.hops > 0 && Math.hypot(e.v.x, e.v.z) > 1.2) { e.hops--; e.traf = null; e.v.y = Math.max(3.4, -e.v.y * .72); e.v.x *= .86; e.v.z *= .86; s.ton.boing(e.p); s.fx.ring?.(e.p, 1.2); if (!e.tot && e.hp > 0) { this.stauch(e, ax.set(0, 1, 0), 1); e.hp -= .6; if (e.hp <= 0) { s.beute(e, 'wurf', this.mitte(e)); e.tot = true; } } return; } if (e.scharf || (e.A.knall && e.wurf)) { this.knall(e, 'wurf'); return; } const k = Math.hypot(e.v.x, e.v.z) - e.v.y, eis = aufEis(e.p.x, e.p.z); if (e.tot) this.platt(e); else if (e.wurf || k > 8 || e.fall) this.treffer(e, e.fall || (e.wurf ? 3 : 1), 'oben', null); e.fall = 0;
       if (e.z === 'flug') { e.t = 0; e.traf = null; if (eis && Math.hypot(e.v.x, e.v.z) > 1) { e.z = 'rutsch'; e.v.y = 0; } else { e.z = e.taum > 0 ? 'taumel' : 'lauf'; e.cd = .5; } e.wurf = false; s.ton.stoss(e.p, .5); }
@@ -136,6 +146,7 @@ export class Wesen {
       if (e.warte > 0) { e.warte -= dt; e.t = 0; e.p.y = -3; continue; } if (tz > 0 && !A.boss && !e.vor && !e.nach && !(e.stapel?.length > 1) && (e.z === 'lauf' || e.z === 'pustet' || e.z === 'kaut' || e.z === 'haut')) { if (e.z !== 'lauf') { e.z = 'lauf'; e.F = null; } e.cd = Math.max(e.cd, .1); e.t = 1; if (tick) { e.ry += (n >> 2) % 2 ? .5 : -.5; e.sp.copy(e.p); if ((n >> 1) % 2) e.sp.y += .16; e.sry = e.ry; e.pose = 8 + (n >> 1) % 4; } continue; }
       if (e.z === 'steigt') { const k = clamp(e.t / 1.3), T = Math.hypot(e.p.x, e.p.z) || 1, r = mix(FELD + .75, FELD - .7, clamp((k - .55) / .45)); e.p.x *= r / T; e.p.z *= r / T; e.p.y = mix(-1.25 - A.h * .5, hoehe(e.p.x / r * (FELD - 1), e.p.z / r * (FELD - 1)) + (A.luft || .1), clamp(k / .7)); if (k >= 1) { e.z = 'lauf'; if (!A.luft) e.p.y = hoehe(e.p.x, e.p.z); } }
       else if (e.z === 'oben') this.oben(e, dt);
+      else if (A.titel && e.z === 'lauf') this.titelTun(e, dt, tick, n);
       else if (e.z === 'lauf' && e.art === 'dieb') this.mopsen(e, dt, lang);
       else if (e.z === 'klaut') { if (e.t > .8) { this.gemopst(e); e.z = 'lauf'; e.t = 0; e.cd = 0; } }
       else if (e.z === 'lauf' && A.luft) this.flattern(e, dt, lang);
@@ -161,7 +172,7 @@ export class Wesen {
       else if (e.z === 'platt' && e.t > (e.bleibt || 2.2)) e.z = 'weg';
       if (e.A.knall && e.z === 'hand') { e.lunte = (e.lunte ?? 5) - dt; if (e.lunte < 0) this.knall(e, 'hand'); }
       if (tick || e.z === 'flug' || e.z === 'hand' || e.z === 'haken') { e.sp.copy(e.p); e.sry = e.ry; } if (tick && e.st) { e.st.w = FOLGE[e.st.i++] * e.st.k; if (e.st.i >= FOLGE.length) e.st = null; }
-      if (tick) { const f = Math.floor(e.t * 12), z = e.z; e.pose = z === 'lauf' ? Math.floor(e.phase) % 8 : z === 'platt' ? 12 + Math.min(2, f) : z === 'oben' ? 15 + ((n >> 2) + (e.rnd * 9 | 0)) % 2 : z === 'steigt' ? (A.luft ? n % 8 : 15 + (n >> 1) % 2) : z === 'flug' || z === 'hand' || z === 'haken' || z === 'rutsch' ? 15 + (n >> 1) % 2 : z === 'taumel' ? (e.schlaf ? 8 : 15 + (n >> 2) % 2) : z === 'haut' ? (e.t < .5 ? 10 : 9 + (f > 9)) : z === 'spuckt' ? (e.t < .3 ? 9 : e.t < .85 ? 10 : 11) : A.luft && z === 'pustet' ? n % 8 : 8 + (n >> 1) % 4; { const B = e.bleibt || 2.2; e.sq = z === 'platt' && e.t > B - .5 ? clamp((B - e.t) * 2) : 1; } if (z === 'haut') e.neig = e.t < .5 ? -.25 : e.t < .8 ? .45 : 0; if (z === 'rutsch') e.neig = -1.15; if (z === 'taumel') e.neig = e.schlaf ? .3 : .14 * Math.sin(n * .8); }
+      if (tick) { const f = Math.floor(e.t * 12), z = e.z; e.pose = z === 'lauf' && e.jubel ? 8 + (f >> 1) % 4 : z === 'lauf' ? Math.floor(e.phase) % 8 : z === 'platt' ? 12 + Math.min(2, f) : z === 'oben' ? 15 + ((n >> 2) + (e.rnd * 9 | 0)) % 2 : z === 'steigt' ? (A.luft ? n % 8 : 15 + (n >> 1) % 2) : z === 'flug' || z === 'hand' || z === 'haken' || z === 'rutsch' ? 15 + (n >> 1) % 2 : z === 'taumel' ? (e.schlaf ? 8 : 15 + (n >> 2) % 2) : z === 'haut' ? (e.t < .5 ? 10 : 9 + (f > 9)) : z === 'spuckt' ? (e.t < .3 ? 9 : e.t < .85 ? 10 : 11) : A.luft && z === 'pustet' ? n % 8 : 8 + (n >> 1) % 4; { const B = e.bleibt || 2.2; e.sq = z === 'platt' && e.t > B - .5 ? clamp((B - e.t) * 2) : 1; } if (z === 'haut') e.neig = e.t < .5 ? -.25 : e.t < .8 ? .45 : 0; if (z === 'rutsch') e.neig = -1.15; if (z === 'taumel') e.neig = e.schlaf ? .3 : .14 * Math.sin(n * .8); }
     }
     this.l = L.filter(e => e.z !== 'weg'); this.geschosse(dt);
   }
