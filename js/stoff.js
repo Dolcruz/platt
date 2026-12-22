@@ -33,7 +33,7 @@ void main(){
   M=modelMatrix*instanceMatrix;
   #endif
   #ifdef USE_INSTANCING_COLOR
-  vC*=instanceColor;
+  if(m!=5)vC*=instanceColor;
   #endif
   #ifdef FX
   vF=iFx;
@@ -65,7 +65,7 @@ void main(){
   #ifdef BODEN
   if(vA.w>.5){vec2 q=vW.xz,w=fwidth(q)+1e-4,g=abs(fract(q*2.+.5)-.5)*.5,G=abs(fract(q*.4+.5)-.5)*2.5;vec2 a=(1.-smoothstep(vec2(.007),.007+w,g))*min(vec2(1.),.014/w),b=(1.-smoothstep(vec2(.017),.017+w,G))*min(vec2(1.),.034/w);float l=max(max(a.x,a.y)*.32,max(b.x,b.y)*.85);C=mix(C,vec3(.56,.74,.42),l*smoothstep(24.,23.6,length(q)));}
   #endif
-  if(m==5){float e=vU.x*3.14159;vec3 w=mix(vec3(.93,.87,.68),vec3(.75,.32,.22),smoothstep(1.,1.9,e)),ir=mix(vec3(.95,.72,.12),vec3(.55,.2,.03),smoothstep(.3,.56,e));C=mix(ir,w,smoothstep(.55,.58,e))*smoothstep(.25,.28,e);r=.14;}
+  if(m==5){float e=atan(length(vU),vC.r*2.-1.),k=max(.015,fwidth(e)*.7);vec3 w=mix(vec3(.93,.87,.68),vec3(.75,.32,.22),smoothstep(1.,1.9,e)),ir=mix(vec3(.95,.72,.12),vec3(.55,.2,.03),smoothstep(.3,.56,e));C=mix(ir,w,smoothstep(.565-k,.565+k,e))*smoothstep(.265-k,.265+k,e);r=.14;}
   if(vF.x>.001&&m!=5){float g=dot(C,vec3(.3,.5,.2)),k=smoothstep(.1,.03,abs(h+.06*sin(vO.x*9.+vO.y*7.)))*smoothstep(.35,1.,vF.x);C=mix(C,vec3(.72,.6,.47)*(g*.9+.28),vF.x*.85);C*=1.-.75*k;r=mix(r,.95,vF.x);}
   float sh=dot(N,uKeyD)>-.25?schatten(vW+N*.05):0.,nk=max(0.,(dot(N,uKeyD)+.22)/1.22);
   vec3 D=uKeyC*nk*sh*mix(ao,1.,.5),A=mix(uBoden,uHimmel,N.y*.5+.5)*ao;
@@ -83,6 +83,7 @@ void main(){
   vec3 R=reflect(-V,N);float g2=mix(3.,40.,1.-r);S+=(vec3(1.,.93,.82)*pow(max(dot(R,vec3(-.54,.65,.54)),0.),g2)+vec3(.55,.7,1.)*.6*pow(max(dot(R,vec3(.86,.37,-.37)),0.),g2))*F*ao*ao*mix(.7,1.5,uTag)*(1.2-r);
   float dn=pow(1.-max(dot(N,V),0.),2.5);if(m==0)D+=D*C*dn*.9;
   vec3 c=m==7?C*(D*.75+A)+S*(C+.12)+C*mix(uBoden,uHimmel,smoothstep(-.3,.5,R.y))*1.6*ao:C*(D+A)+S;
+  if(m==5){vec3 o=normalize(cross(V,vec3(0.,1.,0.)+V.yzx*.01)),n=normalize(vN);float g=dot(n,normalize(V+cross(o,V)*.42-o*.3)),k=dot(n,normalize(V-cross(o,V)*.3+o*.34));c+=(smoothstep(.985,.9895,g)*.95+smoothstep(.9975,.999,k)*.4)*mix(.75,1.,uTag)*(1.-vF.x);} // Lichtpunkt im Auge, wandert mit dem Betrachter
   c+=vF.y*mix(C,vec3(1.,.85,.6),.6);
   c=mix(c,uDunst,smoothstep(16.,95.,length(cameraPosition-vW)*step(cameraPosition.y,9.))*.55);
   gl_FragColor=vec4(c,1.);

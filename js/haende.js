@@ -10,7 +10,8 @@ const knick = g => { const o = g.clone(), p = o.attributes.position = o.attribut
 export const SCHADEN = [0, 2.2, 3.6, 5.6];
 // k: Abstand Hand zu Kopf, w: Federhärte, d: Dämpfung, r: Größe des Kopfs, b: halbe Breite quer
 export const ZEUG = [{ id: 'hammer', name: 'Hammer', text: 'Von oben drauf: platt.', k: .62, w: [0, 34, 31, 28], d: 1.5, r: 0, b: 0 }, { id: 'pfanne', name: 'Bratpfanne', text: 'Schlägt alles weit weg und wirft Matsch zurück.', k: .6, w: [0, 42, 40, 38], d: 1.7, r: .1, b: 0 }, { id: 'walze', name: 'Teigwalze', text: 'Tief halten und losrennen.', k: 1.05, w: [0, 30, 29, 28], d: 1.9, r: .06, b: .3 }];
-const q = new THREE.Quaternion(), qx = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2), up = V(0, 1, 0), d = V();
+const SPITZE = { zeigen: [.003, .036, -.166], greifen: [.052, .062, -.085] }; // im Handschuh gemessen
+const hm4 = new THREE.Matrix4(), hq = new THREE.Quaternion(), q = new THREE.Quaternion(), qx = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2), up = V(0, 1, 0), d = V();
 export class Haende {
   constructor(rig, scene) {
     this.rig = rig; const m = this.hm = stoff({ sc: 5, tiefe: .8 }); this.g = [0, 1].map(i => { const g = {}; for (const p of ['offen', 'greifen', 'faust', 'zeigen']) { const k = knick(N['hand_' + p]); g[p] = i ? spiegel(k) : k; } const o = new THREE.Mesh(g.offen, m); o.frustumCulled = false; rig.add(o); return { g, o }; });
@@ -18,12 +19,16 @@ export class Haende {
     const lg = new THREE.CylinderGeometry(.0022, .0022, 1, 5, 24, true).rotateX(-Math.PI / 2).translate(0, 0, -.5); this.faden = [0, 1].map(() => { const o = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: '#ffdf9a', toneMapped: false })), k = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), new THREE.MeshBasicMaterial({ color: '#d94a33', toneMapped: false })); o.frustumCulled = k.frustumCulled = false; rig.add(o); scene.add(k); return { o, k }; });
   }
   oben() { const a = stoff({ sc: 5, tiefe: .8 }), u = a.uniforms; a.uniforms = {}; const m = a.clone(); a.uniforms = m.uniforms = u; m.transparent = true; return m; } // gleiche Handschuhe, aber über dem Papier gemalt
-  pose(i, p) { const h = this.g[i], k = p + (this.links ? 1 : 0); if (h.p !== k) { h.p = k; h.o.geometry = this.g[this.links ? 1 - i : i].g[p]; } }
+  // Wer zeigt oder etwas zwischen den Fingern hat, dessen Handschuh liegt auf dem Strahl. Mit Hammer liegt er am Stiel an.
+  richte(i, h, p = this.g[i].pose) { const f = p === 'zeigen' || p === 'greifen' ? 1 : 0; hq.copy(h.lq).multiply(qx); return f ? hq.premultiply(q.setFromUnitVectors(d.set(0, 0, -1).applyQuaternion(hq), h.ld)) : hq; }
+  // Fingerspitze oder Zwickpunkt zwischen Daumen und Zeigefinger, in der Welt. Genau dort wird getippt und gegriffen.
+  spitze(i, h, p = 'zeigen') { const [x, y, z] = (SPITZE[p] || SPITZE.zeigen); return V((i > 0) !== !!this.links ? -x : x, y, z).applyQuaternion(this.richte(i, h, p)).add(h.lp).applyMatrix4(this.rig.matrixWorld); }
+  pose(i, p) { this.g[i].pose = p; const h = this.g[i], k = p + (this.links ? 1 : 0); if (h.p !== k) { h.p = k; h.o.geometry = this.g[this.links ? 1 - i : i].g[p]; } }
   zeige(i, h, dist, treffer, massstab) { // Zeigefaden mit Stecknadelkopf
-    const f = this.faden[i]; f.o.visible = !!treffer && h.da; f.k.visible = !!treffer && h.da; if (!treffer) return; f.o.position.copy(h.lo).addScaledVector(h.ld, .05); f.o.quaternion.setFromUnitVectors(V(0, 0, -1), h.ld); const L = dist / massstab; f.o.scale.set(1, 1, Math.max(.01, L - .06)); f.k.position.copy(h.o).addScaledVector(h.d, dist); f.k.scale.setScalar(clamp(L * .008, .006, .06) * massstab);
+    const f = this.faden[i]; f.o.visible = !!treffer && h.da; f.k.visible = !!treffer && h.da; if (!treffer) return; const L = dist / massstab, p = this.spitze(i, h).applyMatrix4(hm4.copy(this.rig.matrixWorld).invert()), z = V().copy(h.lo).addScaledVector(h.ld, L).sub(p), l = z.length(); f.o.position.copy(p); f.o.quaternion.setFromUnitVectors(V(0, 0, -1), z.divideScalar(l || 1)); f.o.scale.set(1, 1, Math.max(.01, l - .01)); if (z.dot(h.ld) < .2) f.o.visible = false; f.k.position.copy(h.o).addScaledVector(h.d, dist); f.k.scale.setScalar(clamp(L * .008, .006, .06) * massstab);
   }
   update(dt, st, an) {
-    const H = st.h; H.forEach((h, i) => { const o = this.g[i].o; o.visible = h.da; o.position.copy(h.lp); o.quaternion.copy(h.lq).multiply(qx); }); const r = H[1]; this.hammer.visible = an && r.da; if (!an || !r.da) { this.init = false; this.tempo = 0; return; }
+    const H = st.h; H.forEach((h, i) => { const o = this.g[i].o; o.visible = h.da; o.position.copy(h.lp); o.quaternion.copy(this.richte(i, h)); }); const r = H[1]; this.hammer.visible = an && r.da; if (!an || !r.da) { this.init = false; this.tempo = 0; return; }
     this.gr += (this.grZ - this.gr) * (1 - Math.exp(-dt * 9)); const G = this.gr, Z = ZEUG[this.wz], soll = V(0, Z.k * G, 0).applyQuaternion(q.copy(r.q).multiply(qx)).add(r.p); if (!this.init) { this.k.copy(soll); this.kv.set(0, 0, 0); this.alt.copy(soll); this.init = true; } this.alt.copy(this.k); const W = Z.w[this.stufe] / (1 + (G - 1) * .22), n = 3, h = Math.min(dt, .05) / n; // gedämpfte Feder, schwerer Kopf eilt nach und schwingt etwas durch
     for (let i = 0; i < n; i++) { this.kv.addScaledVector(d.subVectors(soll, this.k).multiplyScalar(W * W).addScaledVector(this.kv, -Z.d * W), h); this.k.addScaledVector(this.kv, h); } if (this.k.distanceTo(soll) > .9 * G) { this.k.copy(soll); this.kv.set(0, 0, 0); this.alt.copy(soll); }
     const y = d.subVectors(this.k, r.p).normalize().clone(), z = V(0, 0, 1).applyQuaternion(q), x = V().crossVectors(y, z).normalize(); z.crossVectors(x, y); this.quer.copy(x); this.flach = (this.flach || V()).copy(z); this.hammer.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); this.hammer.position.copy(r.p); this.hammer.scale.setScalar(G); this.tempo = this.kv.length();
