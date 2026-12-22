@@ -1,0 +1,1 @@
+{ "name": "platt-werkstatt", "private": true, "type": "module", "description": "Knetet alle Modelle vorab und legt sie nach modelle/", "scripts": { "backen": "node backen.js" }, "dependencies": { "three": "0.185.0", "three-mesh-bvh": "*", "meshoptimizer": "*", "jpeg-js": "*", "@fontsource/caveat-brush": "*" } }

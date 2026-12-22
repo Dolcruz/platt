@@ -1,0 +1,11 @@
+{
+  "native": {
+    "packageId": "de.zuhause.platt",
+    "appName": "Platt",
+    "version": "1.0.0",
+    "icon": "./icon.png",
+    "splash": { "image": "./splash.png", "background": "#101c33" },
+    "frameRate": 72,
+    "features": { "handTracking": false }
+  }
+}

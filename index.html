@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Platt</title>
+<meta name="claude:search" content="Platt ist ein Tower-Defense-Spiel für VR-Brillen, auch mit Maus und Tastatur spielbar. Man steht selbst auf dem Feld, haut Knetmonster mit einem Hammer platt, baut Türme und Zäune aus der Vogelperspektive und zieht sich in jeden Turm hinein, um ihn zu steuern. Optik wie ein handgemachter Knetfilm auf einem Basteltisch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 22Q4 12 16 12t14 10q-2 6-14 6T2 22z' fill='%23c9566a'/%3E%3Ccircle cx='11' cy='13' r='5' fill='%23fff'/%3E%3Ccircle cx='21' cy='14' r='4' fill='%23fff'/%3E%3Ccircle cx='12' cy='13' r='2'/%3E%3Ccircle cx='21' cy='14' r='1.6'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Caveat Brush";src:url(fonts/caveat.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101c33;color:#2a1c14;color-scheme:dark}
+body{font:23px/1.25 "Caveat Brush","Comic Sans MS",cursive}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}.play #c{cursor:none}
+main{position:fixed;left:clamp(16px,6vw,90px);bottom:clamp(18px,8vh,80px);width:min(470px,calc(100vw - 32px));background:#ecd9ae;padding:20px 26px 22px;clip-path:polygon(0 2%,30% 0,64% 1.5%,100% 0,99% 50%,100% 98%,60% 100%,25% 98.5%,1% 100%);visibility:hidden}.ready main{visibility:visible}.play main{display:none}
+h1{font-size:clamp(84px,13vw,132px);line-height:.8;margin:6px 0 12px;color:#c9402c;font-weight:400}p{margin:0 0 14px}#msg{font-size:18px;margin:10px 0 0}#msg:empty{display:none}
+button{font:inherit;min-height:48px;padding:7px 20px 9px;margin:0 6px 6px 0;border:0;background:#2a1c14;color:#fff3da;cursor:pointer;clip-path:polygon(0 6%,3% 0,97% 3%,100% 0,99% 62%,98% 100%,4% 97%,0 100%)}button.main{background:#c9402c}button:hover{filter:brightness(1.12)}button:focus-visible{outline:3px solid #2f6f78;outline-offset:-6px}[hidden]{display:none!important}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:#f3e2ae;font-size:30px;background:#101c33}#wait i{display:block;width:240px;height:12px;background:#26395c}#wait b{display:block;height:100%;width:0;background:#c9402c}.ready #wait{display:none}
+#info,#kreuz,#quit{display:none}.play #info{display:block;position:fixed;left:16px;top:14px;max-width:min(560px,calc(100vw - 130px));pointer-events:none;color:#fff3da;text-shadow:0 2px 0 #1a1018,0 0 9px #1a1018}#info p{margin:0 0 3px}#info p:first-child{font-size:30px}#info i{display:inline-block;width:22px}#info b{color:#ffd166;font-weight:400}#info .t{color:#ffd166}#info .k{font-size:18px}
+.play #kreuz{display:block;position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:3px solid #fff3da;border-radius:50%;box-shadow:0 0 0 2px #2a1c14aa;pointer-events:none}.play #quit{display:block;position:fixed;right:12px;top:12px;margin:0;opacity:.85}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<canvas id="c" aria-label="Spielfeld aus Knete mit Lagerfeuer"></canvas>
+<main><h1>Platt</h1><p>Sechs Nächte lang wollen Knetmonster dein Feuer auspusten. Hau sie platt, bau Türme und zieh dich in jeden hinein, um ihn selbst zu steuern.</p>
+<button id="vr" class="main" hidden>In VR spielen</button><button id="desk">Am Bildschirm spielen</button><p id="msg" role="status"></p></main>
+<div id="info"></div><div id="kreuz"></div><button id="quit">Beenden</button>
+<div id="wait"><span>Knete wird warm</span><i><b></b></i></div>
+<script type="module" src="js/main.js"></script></body></html>

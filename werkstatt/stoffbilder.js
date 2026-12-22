@@ -1,0 +1,18 @@
+// Stoffbilder als Normale (rg) und Höhe (b), kachelbar: Fingerabdrücke, Holz, Garn, Leinen, Pappe
+import { clamp, mix, noise, rng, sst } from './kneten.js';
+const enc = (h, S, k, hk) => { const d = new Uint8Array(S * S * 4), g = (a, b) => h[(a + S) % S + S * ((b + S) % S)]; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (x + S * y) * 4; d[i] = clamp(128 + (g(x - 1, y) - g(x + 1, y)) * k, 0, 255); d[i + 1] = clamp(128 + (g(x, y - 1) - g(x, y + 1)) * k, 0, 255); d[i + 2] = clamp(128 + g(x, y) * hk, 0, 255); d[i + 3] = 255; } return d; };
+function prints(S) {
+  const h = new Float32Array(S * S), r = rng(7), put = (x, y, v) => { h[(x % S + S) % S + S * ((y % S + S) % S)] += v; };
+  for (let i = 0; i < 150; i++) { const cx = r() * S, cy = r() * S, R = 34 + r() * 90, a = (r() - .6) * 3.4; for (let y = -R | 0; y < R; y++) for (let x = -R | 0; x < R; x++) { const d = (x * x + y * y) / (R * R); if (d < 1) put(cx + x | 0, cy + y | 0, a * (1 - d) ** 2); } }
+  for (let i = 0; i < 62; i++) { const cx = r() * S, cy = r() * S, R = 46 + r() * 26, th = r() * 6.28, c = Math.cos(th), s = Math.sin(th), ox = (r() - .5) * .5, oy = r() * .5, str = .5 + r() ** 2 * 1.1;
+    for (let y = -R | 0; y < R; y++) for (let x = -R | 0; x < R; x++) { const u = (x * c + y * s) / R, v = (-x * s + y * c) / R, d = Math.hypot(u * 1.32, v); if (d > 1) continue; const m = sst(1, .72, d), a = u - ox, b = v - oy * .5, q = Math.hypot(a * 1.15, b > 0 ? b * .55 : b) + .05 * noise(u * 5 + i, v * 5, i), g = Math.sin(q * 44), gap = sst(-.5, .1, noise(u * 7, v * 7, i * 3.1)); put(cx + x | 0, cy + y | 0, str * m * (-.42 * (1 - d * d) + .2 * g * gap)); } }
+  for (let i = 0; i < 26; i++) { let x = r() * S, y = r() * S, a = r() * 6.28; const L = 40 + r() * 160, w = 1 + r() * 2.2, dp = .15 + r() * .3; for (let t = 0; t < L; t++) { a += (r() - .5) * .06; x += Math.cos(a); y += Math.sin(a); for (let k = -3; k <= 3; k++) put(x - Math.sin(a) * k | 0, y + Math.cos(a) * k | 0, -dp * Math.exp(-k * k / w) * .4); } }
+  for (let i = 0; i < S * S; i++) h[i] += (r() - .5) * .07; return enc(h, S, 330, 80);
+}
+const feld = (S, f, k) => { const h = new Float32Array(S * S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) h[x + S * y] = clamp(f(x / S, y / S)) - .5; return enc(h, S, k, 255); };
+const tile = f => (u, v) => { const b = .12, w = t => t < b ? .5 + .5 * t / b : 1; let a = f(u, v); if (u < b) a = mix(f(u + 1, v), a, w(u)) ; if (v < b) { let c = f(u, v + 1); a = mix(c, a, w(v)); } return a; };
+const grain = (u, v) => { const k = Math.hypot((u - .32) * 3, (v - .4) * .9), w = noise(u * 4, v * 1.5, 3) * .5 + .28 * Math.exp(-k * k * 9), r = .5 + .5 * Math.sin((u * 7 + w * 2.4) * 6.283); return .55 * r ** .6 + .3 * (noise(u * 90, v * 3, 1) * .5 + .5) + .15 * (noise(u * 240, v * 9, 7) * .5 + .5) - .55 * Math.exp(-k * k * 160); };
+const garn = (u, v) => { u *= 4; v *= 4; const s = Math.abs(((u * 2 + v * 3) % 1) - .5) * 2; return .35 + .55 * (1 - s * s) + noise(u * 60, v * 60, 2) * .12; };
+const leinen = (u, v) => { const n = 128, a = u * n, b = v * n, i = (Math.floor(a) + Math.floor(b)) & 1, p = Math.sin((a % 1) * 3.1416), q = Math.sin((b % 1) * 3.1416), k = i ? p * (.55 + .45 * q) : q * (.55 + .45 * p); return .25 + .65 * k + noise(u * 80, v * 320, 5) * .12; };
+const pappe = (u, v) => .62 + .1 * noise(u * 30, v * 30, 1) + .1 * noise(u * 90, v * 200, 2) + .09 * noise(u * 260, v * 260, 3);
+export const stoffe = () => { const S = 1024; return [['knete', S, prints(S)], ['holz', S, feld(S, tile(grain), 150)], ['garn', S, feld(S, garn, 90)], ['leinen', S, feld(S, leinen, 110)], ['pappe', S, feld(S, tile(pappe), 160)]]; };
