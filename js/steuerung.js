@@ -11,7 +11,7 @@ export class Steuerung {
     addEventListener('pointerup', e => { e.button === 2 ? m.r = false : m.l = false; }); addEventListener('pointercancel', () => { m.l = m.r = false; }); canvas.addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('pointermove', e => { if (fest()) { if (Math.abs(e.movementX) + Math.abs(e.movementY) < 260) { m.dx += e.movementX; m.dy += e.movementY; } } else { m.x = e.clientX / innerWidth * 2 - 1; m.y = 1 - e.clientY / innerHeight * 2; } });
     canvas.addEventListener('wheel', e => { e.preventDefault(); m.rad += Math.sign(e.deltaY); }, { passive: false });
-    addEventListener('keydown', e => { if (!this.aktiv || e.ctrlKey || e.metaKey) return; if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); if (!e.repeat && /^Digit[1-6]$/.test(e.code)) this.wahl = +e.code[5] - 1; this.tasten.add(e.code); }); addEventListener('keyup', e => this.tasten.delete(e.code)); addEventListener('blur', () => { this.tasten.clear(); m.l = m.r = false; });
+    addEventListener('keydown', e => { if (!this.aktiv || e.ctrlKey || e.metaKey) return; if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); if (!e.repeat && /^Digit[1-9]$/.test(e.code)) this.wahl = +e.code[5] - 1; this.tasten.add(e.code); }); addEventListener('keyup', e => this.tasten.delete(e.code)); addEventListener('blur', () => { this.tasten.clear(); m.l = m.r = false; });
   }
   update(dt, frame, space, modus) {
     const H = this.h, neu = H.map(() => ({ T: false, G: false, A: false, B: false, S: false })); this.xr = !!frame; for (const h of H) h.da = false;

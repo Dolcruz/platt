@@ -1,20 +1,21 @@
 import * as THREE from 'three';
 import { ladeNetze, ladeStoffe } from './netze.js';
 import { Schatten, U } from './stoff.js';
-import { tor, vorbereiten } from './gelaende.js';
+import { feld, tor, vorbereiten } from './gelaende.js';
 import { Welt } from './welt.js';
 import { Effekte } from './effekte.js';
 import { Steuerung } from './steuerung.js';
-import { HAMMER, nachtplan, Spiel } from './spiel.js';
+import { gemerkt, HAMMER, nachtplan, Spiel } from './spiel.js';
 import { TYPEN } from './bauten.js';
 import { Ton } from './ton.js';
 const APP = globalThis.PLATT_APP, $ = s => document.querySelector(s), canvas = $('#c'); // PLATT_APP setzt app/start.js in der eigenständigen Quest-App
 const sag = t => { const m = $('#msg'); if (m) m.textContent = t; }, atem = () => new Promise(r => setTimeout(r)), balken = v => { const b = $('#wait b'); if (b) b.style.width = v * 100 + '%'; };
 
 async function boot() {
-  const ton = new Ton(); await Promise.allSettled([APP?.schrift ?? document.fonts.load('40px "Caveat Brush"')]); balken(.1); await ladeNetze(v => balken(v)); U.tStoff.value = await ladeStoffe(); balken(.75); await atem(); vorbereiten(); balken(.85); await atem(); ton.vor(); balken(.95); await atem();
+  const ton = new Ton(); await Promise.allSettled([APP?.schrift ?? document.fonts.load('40px "Caveat Brush"')]); balken(.1); await ladeNetze(v => balken(v)); U.tStoff.value = await ladeStoffe(); balken(.75); await atem(); feld(gemerkt()?.kulisse || 0); vorbereiten(); balken(.85); await atem(); ton.vor(); balken(.95); await atem();
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.xr.enabled = true; R.xr.setReferenceSpaceType('local-floor'); R.xr.setFramebufferScaleFactor(1.0); R.info.autoReset = false;
   const scene = new THREE.Scene(), rig = new THREE.Group(), cam = new THREE.PerspectiveCamera(72, 1, .05, 400); cam.position.set(0, 1.65, 0); rig.add(cam); scene.add(rig); const welt = new Welt(scene), fx = new Effekte(scene), eing = new Steuerung(canvas, rig, cam), sch = new Schatten(R, scene), spiel = new Spiel({ scene, rig, cam, welt, fx, eing, ton });
+  Promise.all([0, 1, 2].map(async i => createImageBitmap(await (await fetch(`modelle/plakat${i}.jpg`)).blob()))).then(l => { spiel.bilder = l; }).catch(() => { });
   const size = () => { if (R.xr.isPresenting) return; R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect > 1 ? 70 : 88; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
   const api = globalThis.platt = { spiel, R, scene, cam, rig, eing, ton, welt, fx, sch, THREE, tor, plan: nachtplan, HAMMER, TYPEN };
   let last = 0, uhr = 0, n = 0, pause = false, live = false, fern = 0; const ohr = { p: spiel.kopf, b: eing.blick, massstab: 1, glut: 1 };
@@ -27,7 +28,7 @@ async function boot() {
   schritt(1 / 60, null); sch.mond(); sch.feuer(1.75); // Schattenkarten müssen vor dem ersten Bild da sein
   R.setAnimationLoop((t, frame) => { const roh = t - last; last = t; if (pause && !api.immer) return; R.info.reset(); const dt = Math.min(.05, Math.max(.001, roh / 1000)); schritt(api.dt ?? dt, frame); R.render(scene, cam); mess(roh); });
   // Bildschirmfassung: Zeilen am unteren Rand statt Zettel an den Controllern
-  const info = $('#info'); let alt = ''; spiel.html = s => { if (!info || !live || R.xr.isPresenting) return; const tp = s.tipp(), zr = s.zeig[1], w = s.auswahl, l = [`<b>${s.geld}</b> Knöpfe`, s.zustand === 'nacht' ? `Glut <b>${Math.ceil(s.glut)}</b>, noch <b>${s.plan.length + s.wesen.lebend}</b>` : `Vor Nacht <b>${s.nacht}</b>`], k = s.modus === 'boden' ? 'WASD laufen, Klick Hammer, F Krümel packen, Leertaste Vogelblick' : s.modus === 'vogel' ? '1 bis 6 Bauteil wählen, Klick hinstellen oder landen, rechte Maustaste Turm ausbauen, Leertaste zurück' : 'Klick halten und loslassen, Leertaste Vogelblick, E runter'; const h = `<p>${l.join('<i></i>')}</p>${tp ? `<p class="t">${tp[1]}</p>` : ''}<p class="k">${k}</p>`; if (h !== alt) { alt = h; info.innerHTML = h; } $('#kreuz').hidden = s.modus === 'vogel' && !eing.fest(); $('#kreuz').style.cssText = s.modus === 'vogel' ? `left:${(eing.maus.x + 1) * 50}%;top:${(1 - eing.maus.y) * 50}%` : eing.fest() ? '' : `left:${(eing.maus.x + 1) * 50}%;top:${(1 - eing.maus.y) * 50}%`; };
+  const info = $('#info'); let alt = ''; spiel.html = s => { if (!info || !live || R.xr.isPresenting) return; const tp = s.tipp(), zr = s.zeig[1], w = s.auswahl, l = [`<b>${s.geld}</b> Knöpfe`, s.zustand === 'nacht' ? `Glut <b>${Math.ceil(s.glut)}</b>, noch <b>${s.plan.length + s.wesen.lebend}</b><i></i>${s.wuT > 0 ? '<b>Wumms!</b>' : `Wumms ${Math.floor(s.wu * 100)} %`}` : `Vor Nacht <b>${s.nacht}</b>`], k = s.modus === 'boden' ? 'WASD laufen, Klick Hammer, F Batzen werfen oder Kleine packen, E Wumms, Leertaste Vogelblick' : s.modus === 'vogel' ? '1 bis 9 Bauteil wählen, Klick hinstellen oder landen, rechte Maustaste Turm ausbauen, Leertaste zurück' : 'Klick halten und loslassen, Leertaste Vogelblick, E runter'; const h = `<p>${l.join('<i></i>')}</p>${tp ? `<p class="t">${tp[1]}</p>` : ''}<p class="k">${k}</p>`; if (h !== alt) { alt = h; info.innerHTML = h; } $('#kreuz').hidden = s.modus === 'vogel' && !eing.fest(); $('#kreuz').style.cssText = s.modus === 'vogel' ? `left:${(eing.maus.x + 1) * 50}%;top:${(1 - eing.maus.y) * 50}%` : eing.fest() ? '' : `left:${(eing.maus.x + 1) * 50}%;top:${(1 - eing.maus.y) * 50}%`; };
   const los = () => { ton.init(); live = eing.aktiv = true; document.body.classList.add('play'); size(); }, ende = () => { live = eing.aktiv = false; document.body.classList.remove('play'); document.exitPointerLock?.(); size(); };
   const vrB = $('#vr'), deskB = $('#desk'); let kann = false; try { kann = !!(await navigator.xr?.isSessionSupported('immersive-vr')); } catch { } if (!kann && !APP) { const pol = document.permissionsPolicy || document.featurePolicy; sag(!('xr' in navigator) ? 'Dieser Browser kann kein VR. Mit Maus und Tastatur geht es trotzdem.' : pol && !pol.allowsFeature?.('xr-spatial-tracking') ? 'In diesem eingebetteten Fenster ist VR gesperrt. Mit Maus und Tastatur geht es trotzdem.' : 'Keine VR-Brille gefunden. Mit Maus und Tastatur geht es trotzdem.'); }
   if (vrB) vrB.hidden = !kann; if (deskB) deskB.classList.toggle('main', !kann);
